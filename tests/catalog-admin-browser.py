@@ -50,7 +50,7 @@ def main():
   browser = p.chromium.launch(headless=True, args=['--no-sandbox'])
   for width in [320, 390]:
    c = browser.new_context(viewport=dict(width=width, height=800)); f = F(); wire(c, f); page = c.new_page()
-   page.goto(BASE_URL, wait_until='networkidle'); expect(page.locator('#grid .card')).to_have_count(8)
+   page.goto(BASE_URL + '/?tab=catalog', wait_until='networkidle'); expect(page.locator('#grid .card')).to_have_count(8)
    chips = page.locator('#chips').bounding_box(); toggle = page.locator('#viewToggle').bounding_box()
    assert chips['x'] + chips['width'] <= toggle['x'] - 8, (chips, toggle)
    assert abs((chips['y'] + chips['height'] / 2) - (toggle['y'] + toggle['height'] / 2)) <= 1.5, (chips, toggle)
@@ -61,7 +61,7 @@ def main():
    c.close()
 
   c = browser.new_context(viewport=dict(width=390, height=844)); f = F(); wire(c, f); page = c.new_page(); errors = []; page.on('pageerror', lambda e: errors.append(str(e)))
-  page.goto(BASE_URL, wait_until='networkidle')
+  page.goto(BASE_URL + '/?tab=catalog', wait_until='networkidle')
   page.locator('#grid .card').nth(1).locator('.img, img').first.click(); expect(page.locator('#productSheet')).to_have_class('sheet open')
   expect(page.locator('#psCat')).to_have_text('Одежда'); expect(page.locator('.sku-note')).to_have_text('Артикул RM-600001')
   page.evaluate("navigator.clipboard.writeText=(text)=>{window.qaCopied=text;return Promise.resolve();}"); page.locator('.sku-note').click()

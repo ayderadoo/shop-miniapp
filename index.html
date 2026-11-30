@@ -1174,24 +1174,102 @@ document.addEventListener('keydown', event => {
 })();
 
 </script>
+<style>
+.shop { --tabbar: 69px; }
+.shop .ramp-home { padding-inline: 18px; }
+.ramp-home-header, .ramp-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ramp-home-header { padding-block: 15px 12px; }
+.ramp-home-brand { font: 800 27px/1 var(--display); letter-spacing: -.035em; }
+.ramp-home-tools, .ramp-home-search { display: flex; align-items: center; gap: 8px; }
+.shop .ramp-home-tools .theme-toggle, .ramp-icon { width: 44px; height: 44px; }
+.ramp-icon, .ramp-search-link { display: flex; align-items: center; gap: 10px; border-radius: 13px; background: var(--field-bg); color: var(--text); }
+.ramp-icon { justify-content: center; flex: 0 0 44px; }
+.ramp-search-link { flex: 1; min-height: 46px; padding-inline: 13px; text-align: left; font-weight: 650; }
+.ramp-icon svg, .ramp-search-link svg, .ramp-empty svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ramp-cover { display: grid; grid-template-columns: 1fr 44%; min-height: 182px; overflow: hidden; background: #192f55; color: #fff; border-radius: 16px; margin-block: 18px 24px; }
+.ramp-cover > div { position: relative; padding: 22px 0 22px 18px; align-self: center; }
+.ramp-cover h1 { font-size: 29px; line-height: 1.03; letter-spacing: -.035em; margin: 0 0 16px; }
+.ramp-cover button { padding: 9px 12px; min-height: 44px; border-radius: 11px; background: #fff; color: #192f55; font-weight: 750; }
+.ramp-cover button span { margin-left: 4px; }
+.ramp-cover img { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: center; }
+.ramp-section-heading h2 { margin: 0; font-size: 21px; letter-spacing: -.025em; }
+.ramp-section-heading button { min-height: 44px; color: var(--link); font-weight: 700; }
+#homeCategories { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+#homeCategories button { display: grid; gap: 4px; min-height: 68px; align-content: center; padding: 11px 12px; text-align: left; background: var(--field-bg); color: var(--text); border-radius: 13px; overflow-wrap: anywhere; }
+#homeCategories small, .ramp-help-link small { color: var(--hint); }
+.ramp-help-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; width: 100%; margin: 18px 0; padding: 14px; border: 1px solid var(--outline); border-radius: 13px; color: var(--text); }
+.ramp-help-link small { display: block; margin-top: 4px; }
+.shop .ramp-catalog-heading { margin: 0; font-size: 26px; letter-spacing: -.03em; }
+.shop #v-catalog .brand-lockup { display: none; }
+.shop #v-catalog .hero-top { justify-content: space-between; }
+.ramp-catalog-search-row { display: flex; align-items: stretch; gap: 8px; margin-top: 12px; }
+.shop .ramp-catalog-search-row .catalog-search { flex: 1; min-width: 0; margin: 0; }
+.shop .ramp-catalog-search-row .ramp-icon { height: auto; min-height: 44px; }
+.shop #v-catalog .catalog-controls { position: static; background: none; backdrop-filter: none; }
+.shop #v-catalog .catalog-meta { position: static; width: auto; height: auto; margin: 12px 18px 0; padding: 0; color: var(--hint); }
+.shop #v-catalog .grid:not(.list) .card .name { min-height: 2.9em; font-size: 13px; }
+.shop #v-catalog .grid .card .add:not(.in) { background: var(--surface-strong); color: var(--link); }
+.shop #v-catalog .grid .add .add-label { color: inherit; }
+.shop #v-catalog .grid .card .price { font-variant-numeric: tabular-nums; }
+.ramp-profile-summary { margin: 14px 16px; border-bottom: 1px solid var(--outline); }
+.ramp-profile-summary > summary { cursor: pointer; min-height: 44px; padding: 12px 0; font-weight: 700; }
+.ramp-profile-summary .section { margin-inline: 0; }
+.shop .ramp-empty { text-align: center; max-width: 380px; margin: 42px auto; padding: 20px; color: var(--text); }
+.ramp-empty svg { width: 36px; height: 36px; color: var(--link); }
+.ramp-empty h2 { margin: 12px 0 5px; font-size: 22px; letter-spacing: -.025em; }
+.ramp-empty p { color: var(--hint); margin: 0 0 18px; }
+.shop .ramp-empty .btn { margin: 0; }
+.shop .tabbar .tab { min-width: 0; }
+.shop .ramp-home button:focus-visible, .shop .tab:focus-visible, .ramp-profile-summary summary:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+@media (min-width: 600px) {
+  .shop .ramp-home { padding-inline: 24px; }
+  #homeCategories { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .ramp-cover { min-height: 225px; }
+  .ramp-cover img { max-height: 245px; }
+}
+</style>
 </head>
 <body class="shop">
 
   <!-- КАТАЛОГ -->
-  <section class="view active" id="v-catalog">
+  <section class="view active ramp-home" id="v-home">
+    <header class="ramp-home-header">
+      <span class="ramp-home-brand">RAMP</span>
+      <div class="ramp-home-tools">
+        <button class="theme-toggle" data-theme-toggle aria-label="Сменить тему"></button>
+        <button class="ramp-icon" data-go="wish" aria-label="Избранное"><svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5-8 10-8 10Z"/></svg></button>
+      </div>
+    </header>
+    <div class="ramp-home-search">
+      <button id="homeSearch" class="ramp-search-link"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg> Поиск товаров</button>
+      <button class="ramp-icon" data-go="photo" aria-label="Найти по фото или видео"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+    </div>
+    <div class="ramp-cover">
+      <div><h1>Найди своё<br>в RAMP</h1><button data-go="catalog" data-reset-category>В каталог <span aria-hidden="true">→</span></button></div>
+      <img src="img/hoodie.jpg" alt="" decoding="async">
+    </div>
+    <section class="home-content" id="homeStories" hidden><div class="content-heading"><h2>Истории RAMP</h2><button id="allStories">Смотреть все →</button></div><div class="story-rail" id="storyRail"></div></section>
+    <section class="ramp-departments" id="homeDepartments" hidden>
+      <div class="ramp-section-heading"><h2>Категории</h2><button data-go="catalog" data-reset-category>Все товары</button></div>
+      <div id="homeCategories"></div>
+    </section>
+    <button class="ramp-help-link" data-go="photo"><span><strong>Ищешь конкретный товар?</strong><small>Пришли фото или видео для подбора</small></span><span aria-hidden="true">→</span></button>
+  </section>
+  <section class="view" id="v-catalog">
     <div class="hero-edge">
       <div class="hero">
-        <div class="hero-top"><div class="brand-lockup" aria-label="RAMP"><svg class="ramp-mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="140 160 365 275" fill="currentColor">
+        <div class="hero-top"><h1 class="ramp-catalog-heading">Каталог</h1><div class="brand-lockup" aria-label="RAMP"><svg class="ramp-mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="140 160 365 275" fill="currentColor">
   <path d="M160 410V251c0-5 4-8 9-5l305 157c7 4 6 14-3 14H167c-4 0-7-3-7-7Z"/>
   <g transform="translate(339 260) rotate(27)"><path d="M-36-50h25v28a7 7 0 0 0 14 0v-28h33a14 14 0 0 1 14 14v72a14 14 0 0 1-14 14h-72a14 14 0 0 1-14-14v-72a14 14 0 0 1 14-14Z"/></g>
   <path d="m242 185 34 18m-35 24 20 11" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>
 </svg>
 <div class="wordmark">RAMP</div></div><div class="header-tools"><button class="shop-location" id="shopLocation" aria-label="Условия доставки по Ташкенту и в регионы"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Ташкент</span></button><button class="theme-toggle" data-theme-toggle aria-label="Сменить тему"></button></div></div>
-        <label class="catalog-search"><span class="sr-only">Поиск по названию или артикулу</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input class="search" id="search" type="search" placeholder="Найти товар" autocomplete="off"></label>
-        <button class="photo-search-entry" id="photoSearchEntry" data-photo-search aria-haspopup="dialog" aria-controls="photoDialog" aria-expanded="false"><span class="photo-search-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="photo-search-copy"><b>Найти по фото или видео</b><small>Загрузи пример — мы подберём товар</small></span><svg class="entry-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        <div class="ramp-catalog-search-row">
+        <label class="catalog-search"><span class="sr-only">Поиск товаров</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input class="search" id="search" type="search" placeholder="Товар, категория или артикул" autocomplete="off"></label>
+        <button class="ramp-icon" id="photoSearchEntry" data-photo-search aria-label="Найти по фото или видео" aria-haspopup="dialog" aria-controls="photoDialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+        </div>
       </div>
     </div>
-    <section class="home-content" id="homeStories" hidden><div class="content-heading"><h2>Истории RAMP</h2><button id="allStories">Смотреть все →</button></div><div class="story-rail" id="storyRail"></div></section>
     <div class="catalog-bar">
       <div class="chips" id="chips"></div>
 
@@ -1200,7 +1278,7 @@ document.addEventListener('keydown', event => {
         <button data-view="grid" aria-label="Плиткой"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button>
         <button data-view="list" aria-label="Списком"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
       </div></div>
-    <div class="catalog-meta"><b id="catalogCount" role="status" aria-live="polite">Каталог</b><span>Находим для вас</span></div>
+    <div class="catalog-meta"><b id="catalogCount" role="status" aria-live="polite">Каталог</b></div>
     <div class="grid" id="grid"></div>
     <div class="empty" id="catalogState"><div class="spinner"></div></div>
     <section class="home-content" id="homeReviews" hidden><div class="content-heading"><h2>Отзывы <span class="muted" id="homeRating"></span></h2><button id="allReviews">Все отзывы →</button></div><div id="homeReviewList"></div><button class="btn secondary" id="writeShopReview">Оставить отзыв</button></section>
@@ -1260,6 +1338,8 @@ document.addEventListener('keydown', event => {
       </div>
     </div>
 
+    <details class="ramp-profile-summary">
+    <summary>ID для заказов и бонусы</summary>
     <div class="section"><div class="muted">Ваш личный ID для заказов</div><div class="id-card" style="margin-top:8px"><b class="delivery-id" id="deliveryId">—</b><button class="pill-btn" id="copyDeliveryId">Копировать</button></div><div class="muted" style="margin-top:10px">Указывайте этот ID при обращении по заказам и доставке.</div></div>
     <div class="section referral-card"><h3>Пригласить друга</h3><p class="muted" id="referralSummary">Бонусы за покупки друзей</p><button class="btn" id="copyInviteLink" style="margin-top:14px" disabled>Копировать ссылку приглашения</button><button class="legal-link" data-open-sheet="invite">Условия и бонусы →</button></div>
 
@@ -1270,6 +1350,7 @@ document.addEventListener('keydown', event => {
       <div class="next" id="dcNote" style="margin-top:8px"></div>
       <div class="bonus"><b id="dcCoupons">0</b><span id="dcCouponsLbl">купонов</span></div>
     </button>
+    </details>
 
     <div class="group-title">Покупки</div>
     <div class="menu">
@@ -1429,15 +1510,15 @@ document.addEventListener('keydown', event => {
 
   <!-- Нижние вкладки -->
   <nav class="tabbar" id="tabbar">
-    <button class="tab active" data-tab="catalog">
+    <button class="tab active" data-tab="home" aria-current="page">
+      <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg>
+      Главная
+    </button>
+    <button class="tab" data-tab="catalog">
       <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
       Каталог
     </button>
 
-    <button class="tab" data-tab="wish">
-      <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
-      Избранное
-    </button>
     <button class="tab" data-tab="cart">
       <svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>
       Корзина
@@ -1484,7 +1565,7 @@ document.addEventListener('keydown', event => {
       profile: null, cart: [], wish: [], orders: null, requests: null,
       promo: null, payments: {}, payment: null, quote: null,
       view: store.get("ramp:view") === "list" ? "list" : "grid",
-      tab: "catalog", openProductId: null, photoData: null, photoVideo: null, photoVideoUrl: null,
+      tab: "home", openProductId: null, photoData: null, photoVideo: null, photoVideoUrl: null,
     };
 
     const ACTIVE = ["new", "review", "paid", "bought", "shipping", "arrived"];
@@ -1603,9 +1684,17 @@ document.addEventListener('keydown', event => {
     }
 
     function renderChips() {
-      const cats = ["Все", ...new Set(state.products.map((p) => p.category).filter(Boolean))];
+      const categories = new Map();
+      for (const product of state.products) {
+        if (!product.category) continue;
+        categories.set(product.category, (categories.get(product.category) || 0) + 1);
+      }
+      const cats = ["Все", ...categories.keys()];
       $("chips").innerHTML = cats.map((c) =>
         `<button class="chip ${c === state.category ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+      $("homeDepartments").hidden = categories.size === 0;
+      $("homeCategories").innerHTML = [...categories].slice(0, 6).map(([category, count]) =>
+        `<button data-home-category="${esc(category)}"><strong>${esc(category)}</strong><small>${count} в каталоге</small></button>`).join("");
     }
 
     function renderCatalog() {
@@ -1819,8 +1908,7 @@ document.addEventListener('keydown', event => {
       const box = $("cartBox");
       if (!inTelegram) { box.innerHTML = notInTg(); return; }
       if (!state.cart.length) {
-        box.innerHTML = `<div class="empty"><div class="big">🛒</div>Корзина пуста
-          <div style="height:16px"></div><button class="btn secondary" data-goto="catalog">Перейти в каталог</button></div>`;
+        box.innerHTML = `<div class="ramp-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18l-2 14H5zM8 9V6a4 4 0 0 1 8 0v3"/></svg><h2>Корзина пуста</h2><p>Добавьте товары из каталога, чтобы оформить заказ.</p><button class="btn" data-goto="catalog">Открыть каталог</button></div>`;
         return;
       }
       const available = state.cart.filter(isAvailable);
@@ -2010,7 +2098,7 @@ document.addEventListener('keydown', event => {
       const active = list.filter((o) => ACTIVE.includes(o.status));
       const done = list.filter((o) => !ACTIVE.includes(o.status));
       if (!list.length) {
-        box.innerHTML = `<div class="empty"><div class="big">📦</div>Заказов пока нет</div>`;
+        box.innerHTML = `<div class="ramp-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg><h2>Заказов пока нет</h2><p>Здесь появятся покупки и статусы доставки.</p><button class="btn" data-orders-catalog>Открыть каталог</button></div>`;
         return;
       }
       box.innerHTML =
@@ -2352,7 +2440,6 @@ document.addEventListener('keydown', event => {
     function openPhotoSearch() {
       if(!registered(state.profile)){showGate(state.profile?.subscription_verified?'phone':'subscription');return;}
       closeSheets();
-      if(state.tab!=='catalog')showTab('catalog');
       photoReturnFocus=document.activeElement;
       $("photoOverlay").hidden=false;document.body.classList.add('photo-open');
       document.querySelectorAll('.view,#tabbar').forEach(el=>el.inert=true);
@@ -2373,14 +2460,19 @@ document.addEventListener('keydown', event => {
       if(!$("photoOverlay").hidden)closePhotoSearch();
       state.tab = tab;
       document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "v-" + tab));
-      document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === tab));
+      document.querySelectorAll(".tab").forEach((t) => {
+        const active = t.dataset.tab === tab || (tab === "wish" && t.dataset.tab === "home");
+        t.classList.toggle("active", active);
+        if (active) t.setAttribute("aria-current", "page");
+        else t.removeAttribute("aria-current");
+      });
       window.scrollTo(0, 0);
       applyTheme();
       if (tab === "orders") { if (state.orders) renderOrders(); loadOrders(); }
       if (tab === "cart") renderCart();
       if (tab === "wish") renderWish();
       if (tab === "profile") renderProfile();
-      if(tab==="catalog" && registered(state.profile) && Date.now()-(state.contentAt || 0)>60_000)loadHomeContent();
+      if((tab==="home" || tab==="catalog") && registered(state.profile) && Date.now()-(state.contentAt || 0)>60_000)loadHomeContent();
     }
 
     // Экран входа: без подтверждённого номера магазин закрыт
@@ -2526,7 +2618,7 @@ document.addEventListener('keydown', event => {
         renderCatalog(); renderWish(); updateBadges();
         if(registered(state.profile))loadOrders();
         const initialTab=new URLSearchParams(location.search).get("tab");
-        if (["catalog","orders","profile","photo","cart","wish"].includes(initialTab)) showTab(initialTab);
+        if (["home","catalog","orders","profile","photo","cart","wish"].includes(initialTab)) showTab(initialTab);
       } catch (e) { showGate("error", e.message); }
     }
 
@@ -2543,6 +2635,29 @@ document.addEventListener('keydown', event => {
       renderChips(); renderCatalog();
     });
     $("search").addEventListener("input", (e) => { state.query = e.target.value; renderCatalog(); });
+    $("homeSearch").addEventListener("click", () => { showTab("catalog"); $("search").focus(); });
+    $("v-home").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-go]");
+      if (!button) return;
+      if (button.hasAttribute("data-reset-category")) resetCatalogDiscovery();
+      showTab(button.dataset.go);
+    });
+    $("ordersBox").addEventListener("click", (event) => {
+      if (event.target.closest("[data-orders-catalog]")) showTab("catalog");
+    });
+    $("homeCategories").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-home-category]");
+      if (!button) return;
+      resetCatalogDiscovery(button.dataset.homeCategory);
+      showTab("catalog");
+    });
+    function resetCatalogDiscovery(category = "Все") {
+      state.category = category;
+      state.query = $("search").value = "";
+      state.filters = { min: null, max: null, available: false };
+      renderChips();
+      renderCatalog();
+    }
 
     // Клики по карточкам в каталоге и желаемом
     for (const id of ["grid", "wishGrid", "relatedGrid"]) {

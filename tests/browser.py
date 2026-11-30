@@ -70,6 +70,8 @@ def main():
   page=context.new_page();errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
   page.goto(BASE_URL,wait_until='networkidle');expect(page.locator('#grid .card')).to_have_count(3)
   expect(page.locator('#gate')).not_to_have_class('gate show')
+  expect(page.locator('#v-home')).to_be_visible()
+  page.locator('.tab[data-tab="catalog"]').click()
   page.locator('#viewToggle [data-view="list"]').click();expect(page.locator('#grid')).to_have_class('grid list')
   page.locator('#viewToggle [data-view="grid"]').click()
   page.screenshot(path=str(OUT/'shop-catalog.png'),full_page=True,animations="disabled")
