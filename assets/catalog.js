@@ -10,14 +10,14 @@
     const q=query.trim().toLocaleLowerCase('ru');
     return products.filter(p=>(category==='Все'||p.category===category)&&(!available||p.in_stock)&&
       (min===null||p.price>=min)&&(max===null||p.price<=max)&&
-      (!q||`${p.name} ${p.sku||''}`.toLocaleLowerCase('ru').includes(q))).sort((a,b)=>{
+      (!q||[p.name,p.brand,p.category,p.sku,p.description,p.tags].filter(Boolean).join(' ').toLocaleLowerCase('ru').includes(q))).sort((a,b)=>{
         let difference=0;
         if(sort==='price_asc')difference=a.price-b.price;
         if(sort==='price_desc')difference=b.price-a.price;
         if(sort==='popular')difference=Number(ranking[b.id]?.sold||0)-Number(ranking[a.id]?.sold||0);
         if(sort==='rating')difference=Number(ranking[b.id]?.rating||0)-Number(ranking[a.id]?.rating||0)||Number(ranking[b.id]?.review_count||0)-Number(ranking[a.id]?.review_count||0);
         if(sort==='newest')difference=(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0)||b.id-a.id;
-        if(sort==='recommended')difference=Number(b.in_stock)-Number(a.in_stock);
+        if(sort==='recommended')difference=Number(b.in_stock)-Number(a.in_stock)||Number(ranking[b.id]?.sold||0)-Number(ranking[a.id]?.sold||0)||Number(ranking[b.id]?.rating||0)-Number(ranking[a.id]?.rating||0)||(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0);
         return difference||a.id-b.id;
       });
   }
