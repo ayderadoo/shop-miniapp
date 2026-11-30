@@ -1186,19 +1186,11 @@ document.addEventListener('keydown', event => {
 .ramp-icon { justify-content: center; flex: 0 0 44px; }
 .ramp-search-link { flex: 1; min-height: 46px; padding-inline: 13px; text-align: left; font-weight: 650; }
 .ramp-icon svg, .ramp-search-link svg, .ramp-empty svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.ramp-cover { display: grid; grid-template-columns: 1fr 44%; min-height: 182px; overflow: hidden; background: #192f55; color: #fff; border-radius: 16px; margin-block: 18px 24px; }
-.ramp-cover > div { position: relative; padding: 22px 0 22px 18px; align-self: center; }
-.ramp-cover h1 { font-size: 29px; line-height: 1.03; letter-spacing: -.035em; margin: 0 0 16px; }
-.ramp-cover button { padding: 9px 12px; min-height: 44px; border-radius: 11px; background: #fff; color: #192f55; font-weight: 750; }
-.ramp-cover button span { margin-left: 4px; }
-.ramp-cover img { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: center; }
 .ramp-section-heading h2 { margin: 0; font-size: 21px; letter-spacing: -.025em; }
 .ramp-section-heading button { min-height: 44px; color: var(--link); font-weight: 700; }
 #homeCategories { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
 #homeCategories button { display: grid; gap: 4px; min-height: 68px; align-content: center; padding: 11px 12px; text-align: left; background: var(--field-bg); color: var(--text); border-radius: 13px; overflow-wrap: anywhere; }
-#homeCategories small, .ramp-help-link small { color: var(--hint); }
-.ramp-help-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; width: 100%; margin: 18px 0; padding: 14px; border: 1px solid var(--outline); border-radius: 13px; color: var(--text); }
-.ramp-help-link small { display: block; margin-top: 4px; }
+#homeCategories small { color: var(--hint); }
 .shop .ramp-catalog-heading { margin: 0; font-size: 26px; letter-spacing: -.03em; }
 .shop #v-catalog .brand-lockup { display: none; }
 .shop #v-catalog .hero-top { justify-content: space-between; }
@@ -1224,10 +1216,9 @@ document.addEventListener('keydown', event => {
 @media (min-width: 600px) {
   .shop .ramp-home { padding-inline: 24px; }
   #homeCategories { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .ramp-cover { min-height: 225px; }
-  .ramp-cover img { max-height: 245px; }
 }
 </style>
+<link rel="stylesheet" href="assets/storefront.css?v=1">
 </head>
 <body class="shop">
 
@@ -1244,16 +1235,25 @@ document.addEventListener('keydown', event => {
       <button id="homeSearch" class="ramp-search-link"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg> Поиск товаров</button>
       <button class="ramp-icon" data-go="photo" aria-label="Найти по фото или видео"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     </div>
-    <div class="ramp-cover">
-      <div><h1>Найди своё<br>в RAMP</h1><button data-go="catalog" data-reset-category>В каталог <span aria-hidden="true">→</span></button></div>
-      <img src="img/hoodie.jpg" alt="" decoding="async">
+    <h1 class="sr-only">Магазин RAMP</h1>
+    <div id="homeFeature" class="store-feature" aria-busy="true" aria-label="Подборка товаров"><div class="store-skeleton" aria-hidden="true"></div><span class="sr-only" role="status">Загружаем товары</span></div>
+    <div class="store-promos">
+      <button data-shop-sort="newest"><span>Новинки</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16m-13-5 10 10m0-10L7 17"/></svg></button>
+      <button data-go="photo"><span>Подбор по фото</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
-    <section class="home-content" id="homeStories" hidden><div class="content-heading"><h2>Истории RAMP</h2><button id="allStories">Смотреть все →</button></div><div class="story-rail" id="storyRail"></div></section>
     <section class="ramp-departments" id="homeDepartments" hidden>
       <div class="ramp-section-heading"><h2>Категории</h2><button data-go="catalog" data-reset-category>Все товары</button></div>
       <div id="homeCategories"></div>
     </section>
-    <button class="ramp-help-link" data-go="photo"><span><strong>Ищешь конкретный товар?</strong><small>Пришли фото или видео для подбора</small></span><span aria-hidden="true">→</span></button>
+    <section class="store-shelf" id="homeRecommendedSection" hidden>
+      <div class="ramp-section-heading"><h2>Рекомендуем</h2><button data-shop-sort="recommended">Смотреть все</button></div>
+      <div class="grid store-rail" id="homeRecommended" aria-label="Рекомендуемые товары" tabindex="0"></div>
+    </section>
+    <section class="store-shelf" id="homeNewSection" hidden>
+      <div class="ramp-section-heading"><h2>Новинки</h2><button data-shop-sort="newest">Смотреть все</button></div>
+      <div class="grid store-rail" id="homeNew" aria-label="Новые товары" tabindex="0"></div>
+    </section>
+    <section class="home-content" id="homeStories" hidden><div class="content-heading"><h2>Истории RAMP</h2><button id="allStories">Смотреть все →</button></div><div class="story-rail" id="storyRail"></div></section>
   </section>
   <section class="view" id="v-catalog">
     <div class="hero-edge">
@@ -1280,7 +1280,7 @@ document.addEventListener('keydown', event => {
       </div></div>
     <div class="catalog-meta"><b id="catalogCount" role="status" aria-live="polite">Каталог</b></div>
     <div class="grid" id="grid"></div>
-    <div class="empty" id="catalogState"><div class="spinner"></div></div>
+    <div class="empty" id="catalogState"><span class="sr-only" role="status">Загружаем товары</span><div class="store-catalog-skeleton" aria-hidden="true"><div class="store-skeleton"></div><div class="store-skeleton"></div></div></div>
     <section class="home-content" id="homeReviews" hidden><div class="content-heading"><h2>Отзывы <span class="muted" id="homeRating"></span></h2><button id="allReviews">Все отзывы →</button></div><div id="homeReviewList"></div><button class="btn secondary" id="writeShopReview">Оставить отзыв</button></section>
   </section>
 
@@ -1310,8 +1310,10 @@ document.addEventListener('keydown', event => {
       <div class="sub">Сохранённые товары, к которым удобно вернуться позже</div>
     </div>
     <div class="grid" id="wishGrid"></div>
-    <div class="empty" id="wishEmpty" style="display:none">
-      <div class="big">♡</div>Здесь будут товары, которые вы отметили сердечком
+    <div class="ramp-empty" id="wishEmpty" style="display:none">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5-8 10-8 10Z"/></svg>
+      <h2>В избранном пока пусто</h2><p>Отметьте товар сердцем, чтобы вернуться к нему позже.</p>
+      <button class="btn" id="wishBrowse">Открыть каталог</button>
     </div>
   </section>
 
@@ -1628,16 +1630,23 @@ document.addEventListener('keydown', event => {
     }
 
     /* ---------- Каталог ---------- */
+    let productsLoading = true;
     async function loadProducts() {
+      productsLoading = true;
       try {
         const res = await fetch(
           `${SUPABASE_URL}/rest/v1/products?select=id,name,category,price,photo,photos,description,in_stock,options,specs,sku,composition,care,delivery_min_days,delivery_max_days,delivery_note,related_ids,created_at&active=eq.true&order=in_stock.desc,id.asc`,
           { headers: { apikey: SUPABASE_KEY }, signal:AbortSignal.timeout(15_000) });
         if (!res.ok) throw new Error();
         state.products = await res.json();
+        productsLoading = false;
         renderChips();
         renderCatalog();
+        renderHomeProducts();
       } catch {
+        productsLoading = false;
+        $("homeFeature").setAttribute("aria-busy", "false");
+        $("homeFeature").innerHTML = '<div class="store-unavailable"><p>Каталог не загрузился.</p><button class="btn secondary" data-home-retry>Повторить</button></div>';
         $("catalogState").style.display="block";
         $("catalogState").innerHTML = 'Не удалось загрузить товары.<button class="btn secondary" id="retryCatalog" style="margin-top:14px">Попробовать снова</button>';
       }
@@ -1674,7 +1683,7 @@ document.addEventListener('keydown', event => {
           <div class="info">
             <div class="category">${esc(p.category || "RAMP")}</div>
             <div class="price"><span class="price-number">${esc(fmt(p.price).replace(' сум',''))}</span><span class="currency">сум</span></div>
-            <div class="name">${esc(p.name)}</div>
+            <button class="name store-product-link" type="button">${esc(p.name)}</button>
             <div class="card-rating"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6 7 .9-5 4.8 1.3 7-6.3-3.3L5.7 21 7 13.7 2 8.9 9 8Z"/></svg><span data-product-rating="${p.id}">${ratingLabel(p.id)}</span></div>
           </div>
           ${p.in_stock ? (cartQty(p.id)
@@ -1687,17 +1696,45 @@ document.addEventListener('keydown', event => {
       const categories = new Map();
       for (const product of state.products) {
         if (!product.category) continue;
-        categories.set(product.category, (categories.get(product.category) || 0) + 1);
+        const group = categories.get(product.category) || { count: 0, photo: "" };
+        group.count++;
+        if (!group.photo && product.photo) group.photo = product.photo;
+        categories.set(product.category, group);
       }
       const cats = ["Все", ...categories.keys()];
       $("chips").innerHTML = cats.map((c) =>
         `<button class="chip ${c === state.category ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
       $("homeDepartments").hidden = categories.size === 0;
-      $("homeCategories").innerHTML = [...categories].slice(0, 6).map(([category, count]) =>
-        `<button data-home-category="${esc(category)}"><strong>${esc(category)}</strong><small>${count} в каталоге</small></button>`).join("");
+      $("homeCategories").innerHTML = [...categories].sort((a,b) => b[1].count-a[1].count).slice(0, 6).map(([category, group]) =>
+        `<button data-home-category="${esc(category)}">${group.photo ? `<img src="${esc(group.photo)}" alt="" loading="lazy" decoding="async">` : ""}<span><strong>${esc(category)}</strong><small>${group.count} в каталоге</small></span></button>`).join("");
+    }
+
+    function renderHomeProducts() {
+      const feature = $("homeFeature");
+      const recommended = RampCatalog.select(state.products, {sort:"recommended",available:true}, state.ranking);
+      const lead = recommended.find(product => product.photo);
+      const leadId = lead ? String(lead.id) : "";
+      if (feature.getAttribute("aria-busy") === "true" || feature.dataset.product !== leadId) {
+        feature.dataset.product = leadId;
+        feature.setAttribute("aria-busy", "false");
+        feature.innerHTML = lead ? `<button class="store-feature-card" data-feature-product="${lead.id}"><img src="${esc(lead.photo)}" alt="" decoding="async" fetchpriority="high"><span class="store-feature-copy"><strong>${esc(lead.name)}</strong><span>${esc(fmt(lead.price))}</span><span class="store-feature-action">Смотреть товар <span aria-hidden="true">↗</span></span></span></button>`
+          : '<div class="store-unavailable"><p>Доступные товары появятся здесь.</p><button class="btn secondary" data-go="catalog" data-reset-category>Открыть каталог</button></div>';
+      }
+      const picks = recommended.filter(product => product !== lead).slice(0, 8);
+      const pickedIds = new Set([lead?.id, ...picks.slice(0, 2).map(product => product.id)]);
+      const fresh = RampCatalog.select(state.products, {sort:"newest",available:true}).filter(product => !pickedIds.has(product.id)).slice(0, 8);
+      for (const [id, products] of [["homeRecommended", picks], ["homeNew", fresh]]) {
+        const rail = $(id);
+        const signature = products.map(product => product.id).join(",");
+        $(`${id}Section`).hidden = !products.length;
+        if (rail.dataset.products === signature) continue;
+        rail.dataset.products = signature;
+        rail.innerHTML = products.map(cardHtml).join("");
+      }
     }
 
     function renderCatalog() {
+      if (productsLoading) return;
       const list=RampCatalog.select(state.products,{query:state.query,category:state.category,sort:state.sort,...state.filters},state.ranking);
       $("catalogSort").value=state.sort;
       const count=Number(state.filters.min!==null)+Number(state.filters.max!==null)+Number(state.filters.available);
@@ -1707,7 +1744,7 @@ document.addEventListener('keydown', event => {
       applyView();
       const st = $("catalogState");
       st.style.display = list.length ? "none" : "block";
-      st.textContent = list.length ? "" : "Ничего не найдено. Попробуйте поиск по фото 📷";
+      st.innerHTML = list.length ? "" : '<div class="ramp-empty"><h2>Ничего не найдено</h2><p>Измените запрос или сбросьте фильтры.</p><button class="btn secondary" data-clear-discovery>Сбросить поиск и фильтры</button></div>';
     }
 
     // Плитка или список: кнопки в каталоге и переключатель в профиле
@@ -1730,7 +1767,7 @@ document.addEventListener('keydown', event => {
     async function loadRanking() {
       if(!inTelegram || !registered(state.profile) || state.rankingLoading)return;
       state.rankingLoading=true;
-      try {const d=await api('catalogInfo');state.ranking=Object.fromEntries((d.ranking || []).map(r=>[r.product_id,r]));state.rankingLoaded=true;if(['popular','rating'].includes(state.sort))renderCatalog();document.querySelectorAll('[data-product-rating]').forEach(el=>el.textContent=ratingLabel(el.dataset.productRating));}
+      try {const d=await api('catalogInfo');state.ranking=Object.fromEntries((d.ranking || []).map(r=>[r.product_id,r]));state.rankingLoaded=true;if(['popular','rating','recommended'].includes(state.sort))renderCatalog();if(state.products.length)renderHomeProducts();document.querySelectorAll('[data-product-rating]').forEach(el=>el.textContent=ratingLabel(el.dataset.productRating));}
       catch {if(['popular','rating'].includes(state.sort))toast('Не удалось обновить сортировку. Попробуйте ещё раз');}
       finally {state.rankingLoading=false;}
     }
@@ -1833,7 +1870,7 @@ document.addEventListener('keydown', event => {
         { transform: "translate(0,0) scale(1)", opacity: 1 },
         { transform: `translate(${dx * 0.5}px, ${dy * 0.35 - 80}px) scale(.6)`, opacity: 1, offset: 0.5 },
         { transform: `translate(${dx}px, ${dy}px) scale(.12)`, opacity: .4 },
-      ], { duration: 650, easing: "cubic-bezier(.5,0,.6,1)" }).onfinish = () => { fly.remove(); bumpCart(); };
+      ], { duration: 430, easing: "cubic-bezier(.45,.05,.3,1)" }).onfinish = () => { fly.remove(); bumpCart(); };
     }
     function bumpCart() {
       const c = $("cartCount");
@@ -2458,6 +2495,7 @@ document.addEventListener('keydown', event => {
     function showTab(tab) {
       if(tab==='photo')return openPhotoSearch();
       if(!$("photoOverlay").hidden)closePhotoSearch();
+      const previous = state.tab;
       state.tab = tab;
       document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "v-" + tab));
       document.querySelectorAll(".tab").forEach((t) => {
@@ -2466,7 +2504,9 @@ document.addEventListener('keydown', event => {
         if (active) t.setAttribute("aria-current", "page");
         else t.removeAttribute("aria-current");
       });
-      window.scrollTo(0, 0);
+      const active = $("tabbar").querySelector(".tab.active");
+      if (active) $("tabbar").style.setProperty("--store-tab", [...$("tabbar").children].indexOf(active));
+      if (tab !== previous) window.scrollTo({top:0,behavior:"instant"});
       applyTheme();
       if (tab === "orders") { if (state.orders) renderOrders(); loadOrders(); }
       if (tab === "cart") renderCart();
@@ -2635,8 +2675,18 @@ document.addEventListener('keydown', event => {
       renderChips(); renderCatalog();
     });
     $("search").addEventListener("input", (e) => { state.query = e.target.value; renderCatalog(); });
-    $("homeSearch").addEventListener("click", () => { showTab("catalog"); $("search").focus(); });
+    $("homeSearch").addEventListener("click", () => { resetCatalogDiscovery(); showTab("catalog"); $("search").focus(); });
+    $("wishBrowse").addEventListener("click", () => showTab("catalog"));
     $("v-home").addEventListener("click", (event) => {
+      if (event.target.closest("[data-home-retry]")) {
+        $("homeFeature").setAttribute("aria-busy", "true");
+        $("homeFeature").innerHTML = '<div class="store-skeleton" aria-hidden="true"></div><span class="sr-only" role="status">Загружаем товары</span>';
+        return loadProducts();
+      }
+      const feature = event.target.closest("[data-feature-product]");
+      if (feature) return openProduct(feature.dataset.featureProduct);
+      const sort = event.target.closest("[data-shop-sort]");
+      if (sort) { state.sort = sort.dataset.shopSort; resetCatalogDiscovery(); return showTab("catalog"); }
       const button = event.target.closest("[data-go]");
       if (!button) return;
       if (button.hasAttribute("data-reset-category")) resetCatalogDiscovery();
@@ -2660,7 +2710,7 @@ document.addEventListener('keydown', event => {
     }
 
     // Клики по карточкам в каталоге и желаемом
-    for (const id of ["grid", "wishGrid", "relatedGrid"]) {
+    for (const id of ["grid", "wishGrid", "relatedGrid", "homeRecommended", "homeNew"]) {
       $(id).addEventListener("click", (e) => {
         const heart = e.target.closest("[data-heart]");
         if (heart) { e.stopPropagation(); return toggleWish(Number(heart.dataset.heart)); }
@@ -2671,7 +2721,7 @@ document.addEventListener('keydown', event => {
           const product=state.products.find(p=>p.id===pid) || state.wish.find(p=>p.id===pid);
           if(product?.options?.length)return openProduct(pid);
           if (!cartQty(pid)) flyToCart(add);
-          return setQty(pid, cartQty(pid) + 1).then(() => { renderCatalog(); renderWish(); });
+          return setQty(pid, cartQty(pid) + 1).then(ok => { if (ok) toast("Добавлено в корзину"); });
         }
         const c = e.target.closest(".card");
         if (c) openProduct(c.dataset.id);
@@ -2793,6 +2843,7 @@ document.addEventListener('keydown', event => {
       }
       if(e.target.closest('[data-close-sheet]')) closeSheets();
       if(e.target.closest('#retryCatalog'))loadProducts();
+      if(e.target.closest('[data-clear-discovery]'))resetCatalogDiscovery();
       const button=e.target.closest('[data-option]');
       if(button){const p=state.products.find(p=>p.id===state.openProductId);if(!p)return;const o=p.options[Number(button.dataset.option)];state.productOpts[o.name]=o.values[Number(button.dataset.value)].label;renderOptions(p);renderProductBar();haptic();}
     });
