@@ -1,6 +1,6 @@
-.catalog-controls{display:flex;align-items:center;gap:8px;margin:12px 16px 0;min-width:0}
-.catalog-controls select{flex:1;min-width:0;margin:0;padding:11px 34px 11px 12px;border:1px solid var(--outline);border-radius:13px;background-color:var(--bg);font-size:13px;font-weight:700;color:var(--text)}
-.filter-button{padding:11px 12px;border:1px solid var(--outline);border-radius:13px;color:var(--link);font-size:13px;font-weight:700;white-space:nowrap}
+.catalog-controls{display:flex;align-items:center;gap:8px;margin:12px 16px 0;min-width:0;position:sticky;top:0;z-index:5;padding:6px 0 8px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px)}
+.catalog-controls select{flex:1;min-width:0;margin:0;min-height:44px;padding:11px 34px 11px 12px;border:1px solid var(--outline);border-radius:13px;background-color:var(--bg);font-size:13px;font-weight:700;color:var(--text)}
+.filter-button{min-height:44px;padding:11px 12px;border:1px solid var(--outline);border-radius:13px;color:var(--link);font-size:13px;font-weight:700;white-space:nowrap}
 .filter-button.on{background:var(--accent);color:white}.filter-reset{margin-top:12px;color:var(--link);font-weight:700}
 body:not(.admin) .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}body:not(.admin) .two>*{min-width:0}
 .grid .card .info{padding:10px 11px 68px}.grid .card .add{left:9px;right:9px;bottom:9px;width:calc(100% - 18px);height:43px;gap:7px;border-radius:11px;font-size:20px;color:white;background:var(--accent)}
@@ -24,3 +24,6 @@ body:not(.admin) .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))
 @media(min-width:700px){.gallery-slide{aspect-ratio:4/3}.gallery-track{max-height:520px}.gallery-slide .img{max-height:520px}.related-grid .card{flex-basis:195px}}
 @media(max-width:360px){.grid.list .card .add{left:96px;width:calc(100% - 106px)}.grid.list .card .img{width:84px}.grid .card .add{gap:5px}.add .add-label{font-size:10px}.catalog-controls{gap:6px}.filter-button{padding:11px 9px}}
 @media(prefers-reduced-motion:reduce){.gallery-dots button::after{transition:none}}
+
+.catalog-controls select:focus-visible,.filter-button:focus-visible,.filter-reset:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+@media(max-width:420px){.catalog-controls{margin-inline:12px}.catalog-controls select{font-size:12px}.filter-button{font-size:12px}}
