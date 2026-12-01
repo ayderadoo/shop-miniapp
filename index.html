@@ -1339,7 +1339,11 @@ document.addEventListener('keydown', event => {
         <label for="photoComment">Комментарий</label><textarea id="photoComment" maxlength="500" placeholder="Размер, цвет или другие детали"></textarea>
         <button class="btn" id="photoSend" disabled>Отправить на поиск</button>
         <details class="photo-request-history" id="photoRequestHistory"><summary>Мои заявки</summary><div id="photoList"><div class="muted">Загрузка…</div></div></details>
-        <p class="photo-reply-note">Ответ придёт сюда и в бот.</p>
+        <p class="photo-reply-note">Ответ придёт сюда и в бот — обычно в течение дня.</p>
+        <div class="photo-reco" id="photoReco" hidden>
+          <div class="photo-reco-head"><b id="photoRecoTitle">Пока ищем — посмотрите похожее</b><span>из каталога</span></div>
+          <div class="photo-reco-rail" id="photoRecoRail"></div>
+        </div>
       </div>
     </section>
   </div>
@@ -1908,7 +1912,7 @@ document.addEventListener('keydown', event => {
     async function loadRanking() {
       if(!inTelegram || !registered(state.profile) || state.rankingLoading)return;
       state.rankingLoading=true;
-      try {const d=await api('catalogInfo');state.ranking=Object.fromEntries((d.ranking || []).map(r=>[r.product_id,r]));state.rankingLoaded=true;if(['popular','rating'].includes(state.sort))renderCatalog();document.querySelectorAll('[data-product-rating]').forEach(el=>el.textContent=ratingLabel(el.dataset.productRating));if(state.products.length)renderHomeRails();}
+      try {const d=await api('catalogInfo');state.ranking=Object.fromEntries((d.ranking || []).map(r=>[r.product_id,r]));state.rankingLoaded=true;if(['popular','rating'].includes(state.sort))renderCatalog();document.querySelectorAll('[data-product-rating]').forEach(el=>el.textContent=ratingLabel(el.dataset.productRating));if(state.products.length)renderHomeRails();const opened=state.products.find(p=>p.id===state.openProductId);if(opened)renderProductSocial(opened);}
       catch {if(['popular','rating'].includes(state.sort))toast('Не удалось обновить сортировку. Попробуйте ещё раз');}
       finally {state.rankingLoading=false;}
     }
@@ -1931,6 +1935,7 @@ document.addEventListener('keydown', event => {
       $("psName").textContent = p.name;
       $("psCat").textContent = p.category || "";
       $("psStock").textContent = p.in_stock ? "" : "Сейчас нет в наличии";
+      renderProductSocial(p);
       state.productOpts = Object.fromEntries((p.options || []).filter(o => o.values.length===1).map(o=>[o.name,o.values[0].label]));
       $("psDesc").textContent = p.description || "";
       renderOptions(p);
@@ -2403,6 +2408,7 @@ document.addEventListener('keydown', event => {
         tg?.HapticFeedback?.notificationOccurred("success");
         toast("Заявка отправлена! Ответ придёт сюда и в чат с ботом");
         renderRequests();$("photoRequestHistory").open=true;$("photoRequestHistory").querySelector("summary").focus({preventScroll:true});
+        showPhotoReco(comment);
       } catch (e) {
         toast(e.message);
         btn.disabled = false;
@@ -2640,6 +2646,39 @@ document.addEventListener('keydown', event => {
       const focus=photoReturnFocus?.isConnected && photoReturnFocus.matches('button,input,textarea,a,[tabindex]') && !photoReturnFocus.closest('[hidden],.view:not(.active)')?photoReturnFocus:$("photoSearchEntry");focus?.focus?.({preventScroll:true});
       tg?.BackButton.hide();
     }
+    function showPhotoReco(comment) {
+      const reco = $("photoReco"), rail = $("photoRecoRail");
+      if (!reco || !rail) return;
+      const products = state.products || [];
+      const q = String(comment || "").toLowerCase();
+      const cats = [...new Set(products.map(p => p.category).filter(Boolean))];
+      const hitProduct = q ? products.find(p => p.category && p.name.toLowerCase().split(/[^a-zа-яё0-9]+/).some(w => w.length > 3 && q.includes(w))) : null;
+      const hitCat = cats.find(c => q.includes(c.toLowerCase())) || hitProduct?.category;
+      const inStock = products.filter(p => p.in_stock);
+      const pool = (hitCat ? inStock.filter(p => p.category === hitCat) : inStock);
+      const picks = [...(pool.length ? pool : inStock)]
+        .sort((a, b) => Number(state.ranking?.[b.id]?.sold || 0) - Number(state.ranking?.[a.id]?.sold || 0))
+        .slice(0, 4);
+      if (!picks.length) { reco.hidden = true; return; }
+      $("photoRecoTitle").textContent = hitCat ? `Пока ищем — посмотрите «${hitCat}»` : "Пока ищем — посмотрите похожее";      rail.innerHTML = picks.map(p =>
+        `<button class="pr-item" type="button" data-reco-open="${p.id}">${imgTag(p.photo)}<b>${esc(p.name)}</b><small>${esc(fmt(p.price))}</small></button>`).join("");
+      reco.hidden = false;
+      requestAnimationFrame(() => reco.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+    }
+
+    function renderProductSocial(p) {
+      const el = $("psSocial");
+      if (!el || !p) return;
+      const r = state.ranking?.[p.id] || {};
+      const rating = Number(r.rating) || 0, reviews = Number(r.review_count) || 0, sold = Number(r.sold) || 0;
+      const parts = [];
+      if (rating) parts.push(`<span class="ps-star">★ ${rating.toFixed(1)}</span>`);
+      if (reviews) parts.push(`<button type="button" data-product-reviews="${p.id}">${reviews} отзывов</button>`);
+      if (sold) parts.push(`<span>купили <b>${sold}</b> раз</span>`);
+      if (p.in_stock) parts.push(`<span class="ps-live"><i></i>в наличии</span>`);
+      el.innerHTML = parts.join('<span class="ps-sep"></span>');
+    }
+
     function showTab(tab) {
       if(tab==='photo')return openPhotoSearch();
       if(!$("photoOverlay").hidden)closePhotoSearch();
@@ -3069,7 +3108,11 @@ document.addEventListener('keydown', event => {
       if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closePhotoSearch();}
       else if(e.key==='Tab' && !$("photoDialog").contains(document.activeElement)){e.preventDefault();$("photoDialog").querySelector('[data-close-photo]').focus();}
     },true);
-    $("photoOverlay").addEventListener('click',e=>{if(e.target.closest('[data-close-photo]'))closePhotoSearch();});
+    $("photoOverlay").addEventListener('click',e=>{
+      const reco=e.target.closest('[data-reco-open]');
+      if(reco){closePhotoSearch();openProduct(Number(reco.dataset.recoOpen));return;}
+      if(e.target.closest('[data-close-photo]'))closePhotoSearch();
+    });
     $("drop").addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$("photoInput").click();}});
     $("photoOverlay").addEventListener('keydown',e=>{
       if(e.key==='Escape'){e.preventDefault();e.stopPropagation();return closePhotoSearch();}
