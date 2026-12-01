@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RAMP · Генератор карточек</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+  :root{
+    --bg:#070C16; --panel:#0E1626; --panel-2:#121C2E; --line:rgba(255,255,255,.08);
+    --text:#EAF0FF; --hint:#8A98B4; --brand:#5D79FF; --aqua:#2ED3D9; --sun:#FFC93C;
+    --radius:20px;
+    --display:'Dela Gothic One',system-ui,sans-serif;
+    --ui:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:radial-gradient(1200px 700px at 80% -10%,#1A2A55 0%,#070C16 55%),var(--bg);color:var(--text);font-family:var(--ui);-webkit-font-smoothing:antialiased;min-height:100%}
+  a{color:var(--brand)}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 22px 6px;max-width:1180px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand b{font-family:var(--display);font-weight:400;font-size:24px;letter-spacing:.01em;transform:skewX(-8deg);display:inline-block}
+  .brand i{width:7px;height:7px;border-radius:50%;background:var(--aqua);box-shadow:0 0 14px var(--aqua)}
+  .top small{color:var(--hint);font-size:12px;font-weight:600}
+  .wrap{max-width:1180px;margin:0 auto;padding:14px 22px 60px;display:grid;grid-template-columns:minmax(320px,430px) minmax(0,1fr);gap:22px;align-items:start}
+  .panel{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+  .panel h1{font-size:19px;margin:0 0 4px;letter-spacing:-.02em}
+  .panel p.sub{margin:0 0 18px;color:var(--hint);font-size:12px;line-height:1.55}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+  .field label{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--hint)}
+  input,select,button{font-family:var(--ui)}
+  input,select{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);padding:0 12px;font-size:14px;font-weight:600;outline:none;width:100%;transition:border-color .18s,box-shadow .18s}
+  input:focus,select:focus{border-color:rgba(93,121,255,.6);box-shadow:0 0 0 4px rgba(93,121,255,.14)}
+  input[type=file]{padding:10px;height:auto;font-size:12px;color:var(--hint)}
+  input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:9px;padding:8px 12px;background:rgba(93,121,255,.18);color:#C9D5FF;font-weight:700;font-size:12px;cursor:pointer}
+  .hint{color:var(--hint);font-size:10.5px;line-height:1.45}
+  .calc{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+  .calc-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--hint);padding:5px 0}
+  .calc-row b{color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
+  .calc-total{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:10px;padding-top:12px;border-top:1px dashed var(--line)}
+  .calc-total span{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--hint)}
+  .calc-total b{font-size:26px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+  .calc-total b em{font-style:normal;font-size:13px;color:var(--hint);font-weight:600;margin-left:4px}
+  .actions{display:flex;gap:10px;margin-top:16px}
+  button.primary,button.ghost{height:48px;border-radius:14px;border:1px solid transparent;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,filter .2s,background .2s}
+  button.primary{flex:1;background:linear-gradient(135deg,#2B3FD6,#5D79FF 60%,#6F8BFF);color:#fff;box-shadow:0 14px 30px rgba(43,63,214,.35)}
+  button.ghost{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--text);padding:0 16px}
+  button.primary:hover,button.ghost:hover{filter:brightness(1.08)}
+  button.primary:active,button.ghost:active{transform:scale(.98)}
+  .stage{position:sticky;top:20px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:0 30px 70px rgba(0,0,0,.4)}
+  .stage-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .stage-head b{font-size:13px;letter-spacing:.02em}
+  .stage-head span{font-size:11px;color:var(--hint);font-weight:600}
+  .canvas-box{border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+  canvas{display:block;width:100%;height:auto}
+  .note{margin-top:12px;font-size:11px;color:var(--hint);line-height:1.5}
+  @media (max-width:900px){
+    .wrap{grid-template-columns:1fr;padding:10px 14px 40px}
+    .stage{position:static;order:-1}
+    .top{padding:16px 16px 0}
+    .panel{padding:16px}
+  }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand"><b>RAMP</b><i></i></div>
+    <small>Генератор карточек товара</small>
+  </div>
+
+  <div class="wrap">
+    <form class="panel" id="form" autocomplete="off">
+      <h1>Карточка + расчёт цены</h1>
+      <p class="sub">Вставьте фото товара, укажите цену в юанях и вес. Карточка соберётся на белом фоне в стиле RAMP, цена посчитается по формуле.</p>
+
+      <div class="field">
+        <label for="photo">Фото товара</label>
+        <input type="file" id="photo" accept="image/*">
+        <input type="url" id="photoUrl" placeholder="или ссылка на фото https://…">
+        <span class="hint">Лучше фото товара на белом фоне — тогда карточка выглядит как студийная.</span>
+      </div>
+
+      <div class="field">
+        <label for="name">Название</label>
+        <input id="name" value="Тёплая настольная лампа LOFT" maxlength="90">
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="category">Категория</label>
+          <select id="category">
+            <option value="Дом" data-weight="1.2">Дом</option>
+            <option value="Одежда" data-weight="0.5">Одежда</option>
+            <option value="Гаджеты" data-weight="0.35">Гаджеты</option>
+            <option value="Аксессуары" data-weight="0.2">Аксессуары</option>
+            <option value="Обувь" data-weight="1">Обувь</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sku">Артикул</label>
+          <input id="sku" value="RM-600001" maxlength="16">
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="cny">Цена, ¥</label>
+          <input id="cny" type="number" min="0" step="0.01" value="69" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="weight">Вес, кг</label>
+          <input id="weight" type="number" min="0.01" step="0.01" value="1.2" inputmode="decimal">
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="cnyRate">Курс ¥ → сум</label>
+          <input id="cnyRate" type="number" min="1" step="1" value="1770">
+        </div>
+        <div class="field">
+          <label for="usdRate">Курс $ → сум</label>
+          <input id="usdRate" type="number" min="1" step="1" value="12700">
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="ship">Доставка, $/кг</label>
+          <input id="ship" type="number" min="0" step="0.5" value="9">
+        </div>
+        <div class="field">
+          <label for="margin">Наценка, %</label>
+          <input id="margin" type="number" min="0" step="1" value="30">
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="daysMin">Доставка от, дней</label>
+          <input id="daysMin" type="number" min="1" step="1" value="6">
+        </div>
+        <div class="field">
+          <label for="daysMax">Доставка до, дней</label>
+          <input id="daysMax" type="number" min="1" step="1" value="8">
+        </div>
+      </div>
+
+      <label class="hint" style="display:flex;gap:8px;align-items:center;margin:2px 0 4px">
+        <input type="checkbox" id="round" checked style="width:18px;height:18px;accent-color:#5D79FF"> округлять цену до 1 000 сум
+      </label>
+
+      <div class="calc">
+        <div class="calc-row"><span>Товар</span><b id="rGoods">—</b></div>
+        <div class="calc-row"><span>Доставка <i id="rShipKg" style="font-style:normal;color:var(--hint)"></i></span><b id="rShip">—</b></div>
+        <div class="calc-row"><span>Наценка <i id="rMarginPct" style="font-style:normal;color:var(--hint)"></i></span><b id="rMargin">—</b></div>
+        <div class="calc-total"><span>Цена для клиента</span><b id="rTotal">—<em>сум</em></b></div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" type="submit">Скачать карточку</button>
+        <button class="ghost" type="button" id="copyPrice">Копировать цену</button>
+      </div>
+    </form>
+
+    <section class="stage">
+      <div class="stage-head"><b>Предпросмотр</b><span>1080 × 1350 · PNG</span></div>
+      <div class="canvas-box"><canvas id="cv" width="1080" height="1350"></canvas></div>
+      <p class="note">Карточка рисуется локально в браузере: ничего не отправляется на сервер. Тот же шаблон потом можно вызывать из бота при импорте по ссылке.</p>
+    </section>
+  </div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const cv = $('cv');
+  const ctx = cv.getContext('2d');
+  const W = 1080, H = 1350, PAD = 76;
+
+  const state = {
+    img: null,
+    imgSrc: '',
+    name: 'Тёплая настольная лампа LOFT',
+    category: 'Дом',
+    sku: 'RM-600001',
+    price: 0,
+    daysMin: 6,
+    daysMax: 8,
+  };
+
+  const fmt = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const num = (id, fallback = 0) => {
+    const v = Number(String($(id).value).replace(/\s/g, '').replace(',', '.'));
+    return Number.isFinite(v) ? v : fallback;
+  };
+
+  function calc() {
+    const cny = Math.max(0, num('cny'));
+    const weight = Math.max(0, num('weight'));
+    const cnyRate = Math.max(1, num('cnyRate', 1));
+    const usdRate = Math.max(1, num('usdRate', 1));
+    const shipUsd = Math.max(0, num('ship'));
+    const margin = Math.max(0, num('margin'));
+
+    const goods = cny * cnyRate;
+    const ship = shipUsd * usdRate * weight;
+    const base = goods + ship;
+    const marginAmount = base * margin / 100;
+    let total = base + marginAmount;
+    if ($('round').checked) total = Math.round(total / 1000) * 1000;
+
+    return { goods, ship, marginAmount, total, weight, margin, cny };
+  }
+
+  function paintCalc() {
+    const r = calc();
+    $('rGoods').textContent = fmt(r.goods) + ' сум';
+    $('rShipKg').textContent = r.weight ? `· ${r.weight} кг` : '';
+    $('rShip').textContent = fmt(r.ship) + ' сум';
+    $('rMarginPct').textContent = `· ${r.margin}%`;
+    $('rMargin').textContent = fmt(r.marginAmount) + ' сум';
+    $('rTotal').innerHTML = `${fmt(r.total)}<em>сум</em>`;
+    state.price = r.total;
+  }
+
+  function roundedRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function wrapText(text, maxWidth, maxLines) {
+    const words = String(text).trim().split(/\s+/);
+    const lines = [];
+    let line = '';
+    for (const word of words) {
+      const probe = line ? line + ' ' + word : word;
+      if (ctx.measureText(probe).width <= maxWidth || !line) line = probe;
+      else { lines.push(line); line = word; }
+      if (lines.length === maxLines) break;
+    }
+    if (lines.length < maxLines && line) lines.push(line);
+    if (lines.length === maxLines) {
+      const rest = words.slice(lines.join(' ').split(/\s+/).length).join(' ');
+      if (rest) lines[maxLines - 1] = lines[maxLines - 1].replace(/[.,\s]*$/, '') + '…';
+    }
+    return lines;
+  }
+
+  function drawCard() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, W, H);
+
+    // Логотип
+    ctx.save();
+    ctx.translate(PAD, 132);
+    ctx.transform(1, 0, -0.1, 1, 0, 0);
+    ctx.fillStyle = '#0C1220';
+    ctx.font = '400 66px "Dela Gothic One", system-ui, sans-serif';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText('RAMP', 0, 0);
+    ctx.restore();
+
+    ctx.fillStyle = '#8A93A8';
+    ctx.font = '700 24px Manrope, system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText((state.category || 'RAMP').toUpperCase(), W - PAD, 108);
+    ctx.fillStyle = '#B4BCCD';
+    ctx.font = '600 22px Manrope, system-ui, sans-serif';
+    ctx.fillText(state.sku || '', W - PAD, 140);
+    ctx.textAlign = 'left';
+
+    // Товар
+    const boxX = PAD, boxY = 190, boxW = W - PAD * 2, boxH = 620;
+    if (state.img) {
+      const iw = state.img.naturalWidth || state.img.width;
+      const ih = state.img.naturalHeight || state.img.height;
+      const inner = 12;
+      const scale = Math.min((boxW - inner * 2) / iw, (boxH - inner * 2) / ih);
+      const dw = iw * scale, dh = ih * scale;
+      const dx = boxX + (boxW - dw) / 2;
+      const dy = boxY + (boxH - dh) / 2;
+
+      // плитка по размеру фото — без пустых полей
+      ctx.fillStyle = '#F6F8FC';
+      roundedRect(dx - 24, dy - 24, dw + 48, dh + 48, 34);
+      ctx.fill();
+
+      ctx.save();
+      roundedRect(dx, dy, dw, dh, 24);
+      ctx.clip();
+      ctx.drawImage(state.img, dx, dy, dw, dh);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#F6F8FC';
+      roundedRect(boxX, boxY, boxW, boxH, 34);
+      ctx.fill();
+      ctx.strokeStyle = '#DDE3EE';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 10]);
+      roundedRect(boxX + 60, boxY + 80, boxW - 120, boxH - 160, 26);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#98A1B4';
+      ctx.font = '600 28px Manrope, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Добавьте фото товара', W / 2, boxY + boxH / 2 + 10);
+      ctx.textAlign = 'left';
+    }
+
+    // Нижний блок: название → цена → доставка
+    const bandTop = H - 96;
+    const brandY = bandTop - 34;
+    const pillY = brandY - 108;
+    const priceBaseline = pillY - 30;
+    const nameBottom = priceBaseline - 142;
+    const nameLine = 62;
+
+    ctx.fillStyle = '#0C1220';
+    ctx.font = '800 50px Manrope, system-ui, sans-serif';
+    const lines = wrapText(state.name, W - PAD * 2, 2);
+    lines.forEach((line, i) => {
+      const y = nameBottom - (lines.length - 1 - i) * nameLine;
+      ctx.fillText(line, PAD, y);
+    });
+
+    // Цена
+    ctx.fillStyle = '#0C1220';
+    ctx.font = '800 96px Manrope, system-ui, sans-serif';
+    const priceText = fmt(state.price);
+    ctx.fillText(priceText, PAD, priceBaseline);
+    const pw = ctx.measureText(priceText).width;
+    ctx.fillStyle = '#6B7488';
+    ctx.font = '700 38px Manrope, system-ui, sans-serif';
+    ctx.fillText('сум', PAD + pw + 16, priceBaseline - 4);
+
+    // Доставка
+    const pillText = `Доставка ${state.daysMin}–${state.daysMax} дней`;
+    ctx.font = '700 28px Manrope, system-ui, sans-serif';
+    const tw = ctx.measureText(pillText).width;
+    ctx.fillStyle = '#F1F4FA';
+    roundedRect(PAD, pillY, tw + 72, 64, 32);
+    ctx.fill();
+    ctx.fillStyle = '#2B3FD6';
+    ctx.beginPath();
+    ctx.arc(PAD + 32, pillY + 32, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#28324A';
+    ctx.fillText(pillText, PAD + 52, pillY + 42);
+
+    // Фирменная диагональ
+    ctx.fillStyle = '#14183A';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(W, H - 96);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#2ED3D9';
+    ctx.beginPath();
+    ctx.moveTo(0, H - 18);
+    ctx.lineTo(W, H - 114);
+    ctx.lineTo(W, H - 96);
+    ctx.lineTo(0, H);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#0C1220';
+    ctx.font = '800 24px Manrope, system-ui, sans-serif';
+    ctx.fillText('RAMP · ТАШКЕНТ', PAD, brandY);
+  }
+
+  let raf = 0;
+  function render() {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(drawCard);
+  }
+
+  function syncState() {
+    state.name = $('name').value.trim() || 'Товар RAMP';
+    state.category = $('category').value;
+    state.sku = $('sku').value.trim();
+    state.daysMin = Math.max(1, Math.round(num('daysMin', 6)));
+    state.daysMax = Math.max(state.daysMin, Math.round(num('daysMax', 8)));
+    paintCalc();
+    render();
+  }
+
+  function loadImage(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('image'));
+      img.src = src;
+    });
+  }
+
+  async function setPhoto(src) {
+    try {
+      state.img = await loadImage(src);
+      state.imgSrc = src;
+      render();
+    } catch {
+      state.img = null;
+      render();
+    }
+  }
+
+  $('photo').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setPhoto(reader.result);
+    reader.readAsDataURL(file);
+  });
+
+  $('photoUrl').addEventListener('change', (e) => {
+    const url = e.target.value.trim();
+    if (url) setPhoto(url);
+  });
+
+  $('category').addEventListener('change', (e) => {
+    const weight = e.target.selectedOptions[0]?.dataset.weight;
+    if (weight) $('weight').value = weight;
+    syncState();
+  });
+
+  $('form').addEventListener('input', syncState);
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    syncState();
+    const a = document.createElement('a');
+    a.download = `ramp-${(state.sku || 'card').toLowerCase()}.png`;
+    a.href = cv.toDataURL('image/png');
+    a.click();
+  });
+
+  $('copyPrice').addEventListener('click', async () => {
+    const text = `${fmt(state.price)} сум`;
+    try { await navigator.clipboard.writeText(text); $('copyPrice').textContent = 'Скопировано'; }
+    catch { $('copyPrice').textContent = text; }
+    setTimeout(() => { $('copyPrice').textContent = 'Копировать цену'; }, 1600);
+  });
+
+  (async () => {
+    try {
+      await Promise.all([
+        document.fonts.load('400 66px "Dela Gothic One"'),
+        document.fonts.load('800 54px Manrope'),
+        document.fonts.load('700 28px Manrope'),
+      ]);
+    } catch {}
+    syncState();
+    if (location.protocol !== 'file:') setPhoto('img/lamp.jpg');
+    window.__rampCard = { render: drawCard, calc, state };
+  })();
+})();
+</script>
+</body>
+</html>

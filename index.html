@@ -166,7 +166,7 @@
   const sorts=['recommended','price_desc','price_asc','popular','newest','rating'];
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function delivery(p={}) {
-    const min=p.delivery_min_days || 8,max=p.delivery_max_days || 10;
+    const min=p.delivery_min_days || 6,max=p.delivery_max_days || 8;
     const end=max%100>=11 && max%100<=14?'дней':max%10===1?'день':max%10>=2&&max%10<=4?'дня':'дней';
     return `${min===max?min:min+'–'+max} ${end}`;
   }
@@ -1244,9 +1244,13 @@ document.addEventListener('keydown', event => {
     </header>
 
     <div class="hero-shell" id="homeHero">
-      <div class="hero-media"><img src="img/hoodie.jpg" alt="" decoding="async" fetchpriority="high"></div>
-      <div class="hero-glow" aria-hidden="true"></div>
-      <div class="hero-float"><span class="hero-float-ic" aria-hidden="true">✦</span><span><b>8–10 дней</b><small>доставка по Ташкенту</small></span></div>
+      <div class="hero-show" aria-hidden="true">
+        <span class="hero-orb"></span>
+        <span class="hero-beam"></span>
+        <figure class="hero-shot shot-a"><img src="img/headphones.jpg" alt="" decoding="async" fetchpriority="high"></figure>
+        <figure class="hero-shot shot-b"><img src="img/lamp.jpg" alt="" loading="lazy" decoding="async"></figure>
+      </div>
+      <div class="hero-float"><span class="hero-float-ic" aria-hidden="true">✦</span><span><b>6–8 дней</b><small>доставка по Ташкенту</small></span></div>
       <div class="hero-copy">
         <span class="hero-eyebrow"><i aria-hidden="true"></i> Новая коллекция</span>
         <h1>Найди своё<br><span>в RAMP</span></h1>
@@ -1490,7 +1494,7 @@ document.addEventListener('keydown', event => {
       <div class="ps-social" id="psSocial"></div>
       <div class="stock-note" id="psStock"></div>
       <div class="ps-perks">
-        <div class="perk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><b>Доставка</b><small id="psPerkDelivery">8–10 дней</small></div>
+        <div class="perk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><b>Доставка</b><small id="psPerkDelivery">6–8 дней</small></div>
         <div class="perk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg><b>Оплата</b><small>по чеку</small></div>
         <div class="perk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/></svg><b>Возврат</b><small>до выкупа</small></div>
       </div>
@@ -1825,7 +1829,7 @@ document.addEventListener('keydown', event => {
           <small>Пришлите снимок — найдём товар и цену</small><span class="promo-arrow" aria-hidden="true">→</span>
         </button>
         <button class="promo promo-gold" data-home-promo="delivery">
-          <span class="promo-kicker">Доставка</span><b>8–10 дней до Ташкента</b>
+          <span class="promo-kicker">Доставка</span><b>6–8 дней до Ташкента</b>
           <small>Курьером на ваш адрес, оплата по чеку</small><span class="promo-arrow" aria-hidden="true">→</span>
         </button>
         <button class="promo promo-brand" data-home-promo="reviews">
@@ -3078,7 +3082,7 @@ document.addEventListener('keydown', event => {
     photoHead.addEventListener('pointermove',e=>{if(!photoDrag || e.pointerId!==photoDrag.id)return;const dy=e.clientY-photoDrag.y;if(dy>0 && dy>Math.abs(e.clientX-photoDrag.x)){photoDrag.dy=dy;$("photoDialog").style.transform=`translateY(${Math.min(dy,300)}px)`;}});
     const finishPhotoDrag=e=>{if(!photoDrag || e.pointerId!==photoDrag.id)return;const dy=photoDrag.dy;photoDrag=null;$("photoDialog").style.transform='';if(e.type==='pointerup' && dy>85)closePhotoSearch();};
     photoHead.addEventListener('pointerup',finishPhotoDrag);photoHead.addEventListener('pointercancel',finishPhotoDrag);
-    $("shopLocation").addEventListener('click',()=>{closeSheets();openInfo('Доставка RAMP','<div class="section"><h3>Ташкент</h3><p class="body-copy">Доставляем курьером на ваш адрес. Обычный ориентир — 8–10 дней. Для отдельных товаров — 21–24 дня; срок указан в карточке.</p><h3 style="margin-top:20px">Другие города</h3><p class="body-copy">Возможность, стоимость и сроки доставки в регионы уточняйте у @ramphelper.</p><button class="btn" data-contact-support style="margin-top:16px">Уточнить доставку</button><button class="btn secondary" data-channel-link style="margin-top:10px">Канал RAMP ↗</button></div>');});
+    $("shopLocation").addEventListener('click',()=>{closeSheets();openInfo('Доставка RAMP','<div class="section"><h3>Ташкент</h3><p class="body-copy">Доставляем курьером на ваш адрес. Обычный ориентир — 6–8 дней. Для отдельных товаров — 21–24 дня; срок указан в карточке.</p><h3 style="margin-top:20px">Другие города</h3><p class="body-copy">Возможность, стоимость и сроки доставки в регионы уточняйте у @ramphelper.</p><button class="btn" data-contact-support style="margin-top:16px">Уточнить доставку</button><button class="btn secondary" data-channel-link style="margin-top:10px">Канал RAMP ↗</button></div>');});
     $("photoInput").addEventListener("change", onPhotoPicked);
     $("preview").addEventListener("click", () => $("photoInput").click());
     $("photoReplace").addEventListener("click", () => $("photoInput").click());

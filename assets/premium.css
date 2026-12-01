@@ -293,6 +293,37 @@ body.shop::before{
 .hero-float b{display:block;font-size:11.5px;font-weight:800;line-height:1.25;}
 .hero-float small{display:block;font-size:9px;color:rgba(255,255,255,.72);margin-top:1px;white-space:nowrap;}
 
+/* Hero: предметная композиция вместо фото человека */
+.hero-shell{min-height:430px;}
+.hero-show{
+  position:absolute; inset:0; z-index:-2; overflow:hidden;
+  background:
+    radial-gradient(120% 90% at 84% 6%, rgba(72,101,255,.46), transparent 56%),
+    radial-gradient(85% 70% at 4% 96%, rgba(25,195,201,.24), transparent 62%),
+    linear-gradient(168deg,#141F38 0%,#0B1424 54%,#070C16 100%);
+}
+.hero-show::after{
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(180deg, rgba(6,11,20,0) 34%, rgba(6,11,20,.52) 64%, rgba(6,11,20,.93) 100%);
+}
+.hero-orb{
+  position:absolute; right:-90px; top:-110px; width:320px; height:320px; border-radius:50%;
+  background:radial-gradient(circle at 42% 42%, rgba(110,138,255,.55), rgba(93,121,255,0) 70%);
+}
+.hero-beam{
+  position:absolute; left:-60px; top:60px; width:320px; height:520px; transform:rotate(-26deg);
+  background:linear-gradient(180deg, rgba(93,121,255,.18), rgba(93,121,255,0) 72%); filter:blur(18px);
+}
+.hero-shot{
+  position:absolute; margin:0; overflow:hidden; background:rgba(12,20,34,.92);
+  border:1px solid rgba(255,255,255,.14); box-shadow:0 26px 54px rgba(2,7,16,.55);
+}
+.hero-shot img{width:100%; height:100%; object-fit:cover; display:block;}
+.hero-shot::after{content:''; position:absolute; inset:0; background:linear-gradient(160deg, rgba(255,255,255,.14), transparent 46%); pointer-events:none;}
+.shot-a{right:-18px; top:30px; width:180px; height:204px; border-radius:26px; transform:rotate(7deg);}
+.shot-b{left:14px; top:92px; width:102px; height:118px; border-radius:20px; transform:rotate(-8deg);}
+.hero-float{top:28px; right:auto; left:16px;}
+
 /* Поиск на главной */
 .home-search-row{display:flex; gap:9px; margin:14px 16px 0;}
 .home-search{
@@ -1022,8 +1053,11 @@ body.search-open{overflow:hidden;}
 }
 
 @media (max-width:359px){
+  .hero-shell{min-height:404px;}
   .hero-float small{display:none;}
-  .hero-float{padding:8px 10px 8px 8px;}
+  .hero-float{padding:8px 10px 8px 8px; top:24px; left:14px;}
+  .shot-a{width:158px; height:180px; top:36px; right:-22px;}
+  .shot-b{left:12px; top:196px; width:86px; height:100px;}
   .home-quick button{height:36px;padding:0 12px;}
   .home-search kbd{display:none;}
 }

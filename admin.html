@@ -1238,8 +1238,8 @@ document.addEventListener('keydown', event => {
           <label>Состав</label><textarea id="epComposition" maxlength="3000" placeholder="Например: 80% хлопок, 20% полиэстер">${esc(p.composition || '')}</textarea>
           <label>Уход</label><textarea id="epCare" maxlength="3000" placeholder="Например: стирка при 30 °C, без отбеливания">${esc(p.care || '')}</textarea>
           <div class="line"></div><h3>Срок доставки по Ташкенту</h3><div class="muted">Ориентир отображается на кнопке корзины. Для товаров с ограничениями на авиаперевозку укажите увеличенный срок.</div>
-          <div class="delivery-preset"><button data-delivery-preset="8,10">Обычно · 8–10 дней</button><button data-delivery-preset="21,24">Дольше · 21–24 дня</button></div>
-          <div class="two"><div><label>От, дней</label><input id="epDeliveryMin" inputmode="numeric" value="${p.delivery_min_days || 8}"></div><div><label>До, дней</label><input id="epDeliveryMax" inputmode="numeric" value="${p.delivery_max_days || 10}"></div></div>
+          <div class="delivery-preset"><button data-delivery-preset="6,8">Обычно · 6–8 дней</button><button data-delivery-preset="21,24">Дольше · 21–24 дня</button></div>
+          <div class="two"><div><label>От, дней</label><input id="epDeliveryMin" inputmode="numeric" value="${p.delivery_min_days || 6}"></div><div><label>До, дней</label><input id="epDeliveryMax" inputmode="numeric" value="${p.delivery_max_days || 8}"></div></div>
           <label>Комментарий к доставке (необязательно)</label><textarea id="epDeliveryNote" maxlength="500" placeholder="Например: не отправляется авиа">${esc(p.delivery_note || '')}</textarea>
           <div class="line"></div><h3>Похожие товары</h3><div class="muted">Закрепите до 24 товаров. Связи работают в обе стороны. Если ничего не выбрано, покажем товары той же категории. Скрытые товары не видны покупателям.</div>
           <input id="epRelatedSearch" type="search" placeholder="Найти по названию или артикулу">
