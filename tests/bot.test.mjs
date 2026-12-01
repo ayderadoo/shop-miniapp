@@ -44,8 +44,8 @@ async function setup() {
   answerPhotoRequest:async()=>null,applyReferral:async()=>({ok:true}),relayToClient:async()=>({ok:true}),reviewReceipt:async()=>({ok:true}),setOrderStatus:async()=>null,setupBots:async()=>[]};
  const context=vm.createContext({console,Request,Response,URL,URLSearchParams,Date,Number,JSON,Deno:{serve(){}},crypto});
  const common=new vm.SyntheticModule(Object.keys(api),function(){for(const [k,v]of Object.entries(api))this.setExport(k,v);},{context});
- const code=stripTypeScriptTypes(readFileSync(new URL('../supabase/functions/bot/index.ts',import.meta.url),'utf8'),{mode:'transform'});
- const subscription=new vm.SourceTextModule(stripTypeScriptTypes(readFileSync(new URL('../supabase/functions/_shared/subscription.ts',import.meta.url),'utf8'),{mode:'transform'}),{context});await subscription.link(()=>common);
+ const code=stripTypeScriptTypes(readFileSync(new URL('../supabase/functions/bot/index.ts',import.meta.url),'utf8'),{mode:'strip'});
+ const subscription=new vm.SourceTextModule(stripTypeScriptTypes(readFileSync(new URL('../supabase/functions/_shared/subscription.ts',import.meta.url),'utf8'),{mode:'strip'}),{context});await subscription.link(()=>common);
  const mod=new vm.SourceTextModule(code,{context});await mod.link(name=>name.includes('subscription')?subscription:common);await mod.evaluate();
  let update=0;
  const send=async(bot,msg,id=++update)=>mod.namespace.handler(new Request('https://qa/bot',{method:'POST',headers:{'content-type':'application/json','x-telegram-bot-api-secret-token':bot+'-secret'},body:JSON.stringify({update_id:id,message:{chat:{id:msg.from?.id??101,type:'private'},...msg}})}));

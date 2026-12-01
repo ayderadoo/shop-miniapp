@@ -17,7 +17,11 @@ async function fixture() {
  const content=new vm.SyntheticModule(Object.keys(contentApi),function(){for(const[k,v]of Object.entries(contentApi))this.setExport(k,v);},{context});
  const subApi={CHANNEL_USERNAME:'ramp_uz',CHANNEL_URL:'https://t.me/ramp_uz',hasSubscription:p=>!!p.subscription_verified_at&&p.subscription_channel==='ramp_uz',verifySubscription:async()=>({subscribed:false,unavailable:false})};
  const sub=new vm.SyntheticModule(Object.keys(subApi),function(){for(const[k,v]of Object.entries(subApi))this.setExport(k,v);},{context});
- const mod=new vm.SourceTextModule(stripTypeScriptTypes(readFileSync(new URL('../supabase/functions/api/index.ts',import.meta.url),'utf8'),{mode:'transform'}),{context});
+ // Node 26 supports strip-only mode; expand this parameter property in the test fixture.
+ const source=readFileSync(new URL('../supabase/functions/api/index.ts',import.meta.url),'utf8')
+  .replace('constructor(public status: number, message: string, public code?: string) { super(message); }',
+   'constructor(status: number, message: string, code?: string) { super(message); this.status=status; this.code=code; }');
+ const mod=new vm.SourceTextModule(stripTypeScriptTypes(source,{mode:'strip'}),{context});
  await mod.link(name=>name.includes('content.ts')?content:name.includes('subscription.ts')?sub:common);await mod.evaluate();
  return {profile,send:async(body,signed=true)=>handler(new Request('https://qa/api',{method:'POST',headers:{'content-type':'application/json','x-init-data':signed?'signed':''},body:JSON.stringify(body)}))};
 }

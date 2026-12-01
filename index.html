@@ -1228,60 +1228,98 @@ document.addEventListener('keydown', event => {
   .ramp-cover img { max-height: 245px; }
 }
 </style>
+  <link rel="stylesheet" href="assets/premium.css">
 </head>
 <body class="shop">
 
   <!-- КАТАЛОГ -->
   <section class="view active ramp-home" id="v-home">
-    <header class="ramp-home-header">
-      <span class="ramp-home-brand">RAMP</span>
-      <div class="ramp-home-tools">
-        <button class="theme-toggle" data-theme-toggle aria-label="Сменить тему"></button>
-        <button class="ramp-icon" data-go="wish" aria-label="Избранное"><svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5-8 10-8 10Z"/></svg></button>
+    <header class="home-header">
+      <div class="home-brand"><span class="home-logo">RAMP</span><span class="home-brand-dot"></span></div>
+      <div class="home-tools">
+        <button class="home-loc" id="homeLocation" aria-label="Доставка по Ташкенту"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></svg><span>Ташкент</span></button>
+        <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Сменить тему"></button>
+        <button class="icon-btn" data-go="wish" aria-label="Избранное"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5-8 10-8 10Z"/></svg><span class="mini-badge" id="homeWishBadge"></span></button>
       </div>
     </header>
-    <div class="ramp-home-search">
-      <button id="homeSearch" class="ramp-search-link"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg> Поиск товаров</button>
-      <button class="ramp-icon" data-go="photo" aria-label="Найти по фото или видео"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-    </div>
-    <div class="ramp-cover">
-      <div><h1>Найди своё<br>в RAMP</h1><button data-go="catalog" data-reset-category>В каталог <span aria-hidden="true">→</span></button></div>
-      <img src="img/hoodie.jpg" alt="" decoding="async">
-    </div>
-    <section class="home-content" id="homeStories" hidden><div class="content-heading"><h2>Истории RAMP</h2><button id="allStories">Смотреть все →</button></div><div class="story-rail" id="storyRail"></div></section>
-    <section class="ramp-departments" id="homeDepartments" hidden>
-      <div class="ramp-section-heading"><h2>Категории</h2><button data-go="catalog" data-reset-category>Все товары</button></div>
-      <div id="homeCategories"></div>
-    </section>
-    <button class="ramp-help-link" data-go="photo"><span><strong>Ищешь конкретный товар?</strong><small>Пришли фото или видео для подбора</small></span><span aria-hidden="true">→</span></button>
-  </section>
-  <section class="view" id="v-catalog">
-    <div class="hero-edge">
-      <div class="hero">
-        <div class="hero-top"><h1 class="ramp-catalog-heading">Каталог</h1><div class="brand-lockup" aria-label="RAMP"><svg class="ramp-mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="140 160 365 275" fill="currentColor">
-  <path d="M160 410V251c0-5 4-8 9-5l305 157c7 4 6 14-3 14H167c-4 0-7-3-7-7Z"/>
-  <g transform="translate(339 260) rotate(27)"><path d="M-36-50h25v28a7 7 0 0 0 14 0v-28h33a14 14 0 0 1 14 14v72a14 14 0 0 1-14 14h-72a14 14 0 0 1-14-14v-72a14 14 0 0 1 14-14Z"/></g>
-  <path d="m242 185 34 18m-35 24 20 11" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>
-</svg>
-<div class="wordmark">RAMP</div></div><div class="header-tools"><button class="shop-location" id="shopLocation" aria-label="Условия доставки по Ташкенту и в регионы"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Ташкент</span></button><button class="theme-toggle" data-theme-toggle aria-label="Сменить тему"></button></div></div>
-        <div class="ramp-catalog-search-row">
-        <label class="catalog-search"><span class="sr-only">Поиск товаров</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input class="search" id="search" type="search" placeholder="Товар, категория или артикул" autocomplete="off"></label>
-        <button class="ramp-icon" id="photoSearchEntry" data-photo-search aria-label="Найти по фото или видео" aria-haspopup="dialog" aria-controls="photoDialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+
+    <div class="hero-shell" id="homeHero">
+      <div class="hero-media"><img src="img/hoodie.jpg" alt="" decoding="async" fetchpriority="high"></div>
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-float"><span class="hero-float-ic" aria-hidden="true">✦</span><span><b>8–10 дней</b><small>доставка по Ташкенту</small></span></div>
+      <div class="hero-copy">
+        <span class="hero-eyebrow"><i aria-hidden="true"></i> Новая коллекция</span>
+        <h1>Найди своё<br><span>в RAMP</span></h1>
+        <div class="hero-cta">
+          <button class="btn hero-btn" data-go="catalog" data-reset-category>Смотреть каталог <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <button class="hero-photo" data-go="photo" aria-label="Найти по фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
         </div>
       </div>
     </div>
-    <div class="catalog-bar">
-      <div class="chips" id="chips"></div>
 
+    <div class="home-search-row">
+      <button id="homeSearch" class="home-search" aria-label="Открыть поиск товаров"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>Поиск по каталогу</span><kbd>поиск</kbd></button>
+      <button class="home-cam" data-go="photo" aria-label="Найти по фото или видео"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     </div>
-    <div class="catalog-controls"><label class="sort-select"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v17m-4-4 4 4 4-4M16 21V4m-4 4 4-4 4 4"/></svg><select id="catalogSort" aria-label="Сортировка товаров"><option value="recommended">Рекомендуем</option><option value="price_asc">Сначала дешевле</option><option value="price_desc">Сначала дороже</option><option value="popular">Популярное</option><option value="newest">Новинки</option><option value="rating">С высоким рейтингом</option></select></label><button class="filter-button" id="catalogFilters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h6m4 0h6M4 17h10m4 0h2"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg><span id="catalogFiltersLabel">Фильтры</span></button><div class="view-toggle" id="viewToggle" role="group" aria-label="Вид каталога">
+
+    <div class="home-quick" id="homeQuick" aria-label="Быстрый выбор категории"></div>
+    <div class="promo-rail" id="homePromos" aria-label="Предложения RAMP"></div>
+
+    <section class="home-content" id="homeStories" hidden><div class="content-heading"><h2>Истории</h2><button id="allStories">Смотреть все →</button></div><div class="story-rail" id="storyRail"></div></section>
+
+    <section class="home-block" id="homeDepartments" hidden>
+      <div class="block-head"><div><span class="block-kicker">Каталог</span><h2>Категории</h2></div><button class="link-more" data-go="catalog" data-reset-category>Все товары →</button></div>
+      <div class="cat-rail" id="homeCategories"></div>
+    </section>
+
+    <section class="home-block" id="homeTrendingBlock" hidden>
+      <div class="block-head"><div><span class="block-kicker">Выбор покупателей</span><h2>Сейчас в тренде</h2></div><button class="link-more" data-go="catalog" data-sort="popular">Весь каталог →</button></div>
+      <div class="home-rail" id="homeTrending"></div>
+    </section>
+
+    <section class="home-block" id="homeRecommendedBlock" hidden>
+      <div class="block-head"><div><span class="block-kicker">Для вас</span><h2>Подобрано с любовью</h2></div></div>
+      <div class="rec-grid" id="homeRecommended"></div>
+      <button class="btn ghost" data-go="catalog" data-reset-category style="width:calc(100% - 32px);margin:14px 16px 0">Показать весь каталог</button>
+    </section>
+
+    <section class="home-content" id="homeReviews" hidden><div class="content-heading"><h2>Отзывы <span class="muted" id="homeRating"></span></h2><button id="allReviews">Все отзывы →</button></div><div id="homeReviewList"></div><button class="btn secondary" id="writeShopReview">Оставить отзыв</button></section>
+
+    <button class="photo-cta" data-go="photo">
+      <span class="photo-cta-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+      <span><b>Ищешь конкретный товар?</b><small>Пришли фото или видео — подберём и посчитаем цену</small></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </button>
+  </section>
+  <section class="view" id="v-catalog">
+    <div class="catalog-head">
+      <div class="catalog-head-top">
+        <div><div class="catalog-eyebrow">Коллекция RAMP</div><h1>Каталог</h1></div>
+        <div class="catalog-head-tools">
+          <button class="shop-location" id="shopLocation" aria-label="Условия доставки по Ташкенту и в регионы"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></svg><span>Ташкент</span></button>
+          <button class="theme-toggle" data-theme-toggle aria-label="Сменить тему"></button>
+        </div>
+      </div>
+      <div class="ramp-catalog-search-row">
+        <label class="catalog-search"><span class="sr-only">Поиск товаров</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input class="search" id="search" type="search" placeholder="Товар, категория или артикул" autocomplete="off"></label>
+        <button class="camera-btn" id="photoSearchEntry" data-photo-search aria-label="Найти по фото или видео" aria-haspopup="dialog" aria-controls="photoDialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+      </div>
+    </div>
+
+    <div class="catalog-toolbar">
+      <div class="catalog-bar"><div class="chips" id="chips"></div></div>
+      <div class="catalog-controls"><label class="sort-select"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v17m-4-4 4 4 4-4M16 21V4m-4 4 4-4 4 4"/></svg><select id="catalogSort" aria-label="Сортировка товаров"><option value="recommended">Рекомендуем</option><option value="price_asc">Сначала дешевле</option><option value="price_desc">Сначала дороже</option><option value="popular">Популярное</option><option value="newest">Новинки</option><option value="rating">С высоким рейтингом</option></select></label><button class="filter-button" id="catalogFilters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h6m4 0h6M4 17h10m4 0h2"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg><span id="catalogFiltersLabel">Фильтры</span></button><div class="view-toggle" id="viewToggle" role="group" aria-label="Вид каталога">
         <button data-view="grid" aria-label="Плиткой"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button>
         <button data-view="list" aria-label="Списком"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
       </div></div>
-    <div class="catalog-meta"><b id="catalogCount" role="status" aria-live="polite">Каталог</b></div>
+    </div>
+
+    <div class="catalog-meta"><b id="catalogCount" role="status" aria-live="polite">Каталог</b><span>Проверено RAMP</span></div>
+    <div class="catalog-skeleton" id="catalogSkeleton" aria-hidden="true">
+      <div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div>
+    </div>
     <div class="grid" id="grid"></div>
     <div class="empty" id="catalogState"><div class="spinner"></div></div>
-    <section class="home-content" id="homeReviews" hidden><div class="content-heading"><h2>Отзывы <span class="muted" id="homeRating"></span></h2><button id="allReviews">Все отзывы →</button></div><div id="homeReviewList"></div><button class="btn secondary" id="writeShopReview">Оставить отзыв</button></section>
   </section>
 
   <!-- Поиск по фото и видео открыт из каталога. Старые ?tab=photo продолжают работать. -->
@@ -1336,6 +1374,12 @@ document.addEventListener('keydown', event => {
         <div class="title" id="meName">—</div>
         <div class="muted" id="meUser"></div>
       </div>
+    </div>
+
+    <div class="profile-stats">
+      <div class="profile-stat"><b id="statOrders">0</b><small>заказов</small></div>
+      <div class="profile-stat"><b id="statWish">0</b><small>в избранном</small></div>
+      <div class="profile-stat"><b id="statDiscount">0%</b><small>ваша скидка</small></div>
     </div>
 
     <details class="ramp-profile-summary">
@@ -1433,13 +1477,23 @@ document.addEventListener('keydown', event => {
   <div class="sheet-bar" id="infoBar"></div>
 
   <!-- Карточка товара -->
-  <div class="sheet" id="productSheet"><button class="sheet-close" data-close-sheet aria-label="Закрыть">×</button>
+  <div class="sheet product-sheet" id="productSheet"><button class="sheet-close" data-close-sheet aria-label="Закрыть">×</button>
     <div id="psImg"></div>
     <div class="sheet-body">
-      <div class="price" id="psPrice"></div>
-      <h2 id="psName"></h2>
-      <div class="muted" id="psCat"></div>
+      <div class="ps-head">
+        <div style="min-width:0">
+          <div class="ps-cat" id="psCat"></div>
+          <h2 id="psName"></h2>
+        </div>
+      </div>
+      <div class="ps-price-row"><div class="price" id="psPrice"></div><span class="ps-old" id="psOld"></span></div>
+      <div class="ps-social" id="psSocial"></div>
       <div class="stock-note" id="psStock"></div>
+      <div class="ps-perks">
+        <div class="perk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><b>Доставка</b><small id="psPerkDelivery">8–10 дней</small></div>
+        <div class="perk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg><b>Оплата</b><small>по чеку</small></div>
+        <div class="perk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/></svg><b>Возврат</b><small>до выкупа</small></div>
+      </div>
       <div class="product-delivery"><span>Доставка · Ташкент</span><b id="psDelivery"></b></div>
       <div class="desc" id="psDesc"></div>
       <div id="psOptions"></div><div id="psSpecs"></div>
@@ -1508,8 +1562,43 @@ document.addEventListener('keydown', event => {
   </div>
   <input type="file" id="receiptInput" accept="image/*" hidden>
 
+  <!-- Живой поиск -->
+  <div class="search-overlay" id="searchOverlay" hidden role="dialog" aria-modal="true" aria-label="Поиск по каталогу">
+    <div class="search-top">
+      <button class="search-back" data-close-search aria-label="Закрыть поиск"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <label class="search-field">
+        <span class="sr-only">Поиск товаров</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <input id="searchInput" type="search" placeholder="Что ищем?" autocomplete="off" enterkeyhint="search">
+        <button type="button" class="search-clear" id="searchClear" aria-label="Очистить">×</button>
+      </label>
+      <button class="search-scan" id="searchScan" aria-label="Искать по фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+    </div>
+    <div class="search-body">
+      <div id="searchIdle">
+        <div class="search-label">Категории</div>
+        <div class="search-chips" id="searchCats"></div>
+        <p class="search-hint">Начните вводить название товара или выберите категорию — покажем подходящее.</p>
+        <div id="searchRecentWrap" hidden>
+          <div class="search-label">Недавние запросы</div>
+          <div class="search-recent" id="searchRecent"></div>
+        </div>
+        <div id="searchPopularWrap" hidden>
+          <div class="search-label">Популярное сейчас</div>
+          <div class="search-results" id="searchPopular"></div>
+        </div>
+      </div>
+      <div id="searchLive" hidden>
+        <div class="search-label" id="searchLiveLabel">Товары</div>
+        <div class="search-results" id="searchResults"></div>
+        <button class="search-all" id="searchAll" hidden>Показать все результаты →</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Нижние вкладки -->
   <nav class="tabbar" id="tabbar">
+    <span class="nav-pill" id="navPill" aria-hidden="true"></span>
     <button class="tab active" data-tab="home" aria-current="page">
       <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg>
       Главная
@@ -1630,6 +1719,7 @@ document.addEventListener('keydown', event => {
     /* ---------- Каталог ---------- */
     async function loadProducts() {
       try {
+        $("catalogSkeleton").hidden = false;
         const res = await fetch(
           `${SUPABASE_URL}/rest/v1/products?select=id,name,category,price,photo,photos,description,in_stock,options,specs,sku,composition,care,delivery_min_days,delivery_max_days,delivery_note,related_ids,created_at&active=eq.true&order=in_stock.desc,id.asc`,
           { headers: { apikey: SUPABASE_KEY }, signal:AbortSignal.timeout(15_000) });
@@ -1638,6 +1728,7 @@ document.addEventListener('keydown', event => {
         renderChips();
         renderCatalog();
       } catch {
+        $("catalogSkeleton").hidden = true;
         $("catalogState").style.display="block";
         $("catalogState").innerHTML = 'Не удалось загрузить товары.<button class="btn secondary" id="retryCatalog" style="margin-top:14px">Попробовать снова</button>';
       }
@@ -1693,8 +1784,91 @@ document.addEventListener('keydown', event => {
       $("chips").innerHTML = cats.map((c) =>
         `<button class="chip ${c === state.category ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
       $("homeDepartments").hidden = categories.size === 0;
-      $("homeCategories").innerHTML = [...categories].slice(0, 6).map(([category, count]) =>
-        `<button data-home-category="${esc(category)}"><strong>${esc(category)}</strong><small>${count} в каталоге</small></button>`).join("");
+      $("homeCategories").innerHTML = [...categories].slice(0, 6).map(([category, count], i) =>
+        categoryTile(category, count, i)).join("");
+      renderHomeRails(categories);
+    }
+
+    /* ---------- Витрина главной ---------- */
+    const homeCatIcons = [
+      '<path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/>',
+      '<path d="M6 3h12l1 5H5zM5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M9 12a3 3 0 0 0 6 0"/>',
+      '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12h8M12 8v8"/>',
+      '<path d="M12 3v18M5 8l7-5 7 5v8l-7 5-7-5z"/>',
+      '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/>',
+      '<path d="m12 3 2.6 5.6L21 9.4l-4.5 4.3 1.1 6.3L12 17l-5.6 3 1.1-6.3L3 9.4l6.4-.8z"/>',
+    ];
+    function categoryTile(category, count, i) {
+      return `<button class="cat-tile" data-home-category="${esc(category)}">
+        <span class="cat-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${homeCatIcons[i % homeCatIcons.length]}</svg></span>
+        <span><b>${esc(category)}</b><small>${count} в каталоге</small></span>
+      </button>`;
+    }
+    function renderHomeRails(categories) {
+      const products = state.products || [];
+      const cats = categories ? [...categories.keys()] : [...new Set(products.map(p => p.category).filter(Boolean))];
+
+      const quick = $("homeQuick");
+      quick.innerHTML = cats.slice(0, 6).map(c =>
+        `<button data-home-category="${esc(c)}">${esc(c)}</button>`).join("");
+      quick.hidden = !cats.length;
+
+      const welcomePct = Number(state.promo?.rules?.welcomePct) || 10;
+      const welcomeDays = Number(state.promo?.rules?.welcomeDays) || 30;
+      $("homePromos").innerHTML = `
+        <button class="promo promo-brand" data-home-promo="welcome">
+          <span class="promo-kicker">Новичкам</span><b>−${welcomePct}% на первые заказы</b>
+          <small>Скидка действует ${welcomeDays} дней с первого входа</small><span class="promo-arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="promo promo-aqua" data-home-promo="photo">
+          <span class="promo-kicker">Подбор</span><b>Ищем по фото и видео</b>
+          <small>Пришлите снимок — найдём товар и цену</small><span class="promo-arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="promo promo-gold" data-home-promo="delivery">
+          <span class="promo-kicker">Доставка</span><b>8–10 дней до Ташкента</b>
+          <small>Курьером на ваш адрес, оплата по чеку</small><span class="promo-arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="promo promo-brand" data-home-promo="reviews">
+          <span class="promo-kicker">Отзывы</span><b>Что говорят покупатели</b>
+          <small>Настоящие оценки и фото из заказов</small><span class="promo-arrow" aria-hidden="true">→</span>
+        </button>`;
+
+      const ranked = [...products].sort((a, b) => {
+        const ra = state.ranking[a.id] || {}, rb = state.ranking[b.id] || {};
+        return Number(Boolean(b.in_stock)) - Number(Boolean(a.in_stock))
+          || (Number(rb.rating) || 0) - (Number(ra.rating) || 0)
+          || (Number(rb.review_count) || 0) - (Number(ra.review_count) || 0);
+      });
+      const trending = ranked.slice(0, 8);
+      $("homeTrendingBlock").hidden = !trending.length;
+      $("homeTrending").innerHTML = trending.map(cardHtml).join("");
+
+      const featured = ranked.find(p => p.photos?.length > 1) || ranked[0];
+      const rest = ranked.filter(p => p !== featured).slice(0, 4);
+      const rec = featured ? [featured, ...rest] : rest;
+      $("homeRecommendedBlock").hidden = !rec.length;
+      $("homeRecommended").innerHTML = rec.map((p, i) =>
+        i === 0 && featured ? cardHtml(p).replace('class="card ', 'class="card featured ') : cardHtml(p)).join("");
+
+      updateHomeWish();
+    }
+
+    function updateHomeWish() {
+      const badge = $("homeWishBadge");
+      if (!badge) return;
+      const n = (state.wish || []).length;
+      badge.textContent = n > 9 ? "9+" : n;
+      badge.classList.toggle("show", n > 0);
+    }
+
+    function updateNavPill() {
+      const pill = $("navPill"), active = document.querySelector('#tabbar .tab.active');
+      if (!pill) return;
+      if (!active) { pill.style.opacity = "0"; return; }
+      const bar = $("tabbar").getBoundingClientRect(), r = active.getBoundingClientRect();
+      pill.style.opacity = "1";
+      pill.style.left = (r.left - bar.left) + "px";
+      pill.style.width = r.width + "px";
     }
 
     function renderCatalog() {
@@ -1705,6 +1879,7 @@ document.addEventListener('keydown', event => {
       $("catalogCount").textContent=`${list.length} ${list.length===1 ? "товар" : list.length>1 && list.length<5 ? "товара" : "товаров"}`;
       $("grid").innerHTML = list.map(cardHtml).join("");
       applyView();
+      $("catalogSkeleton").hidden = true;
       const st = $("catalogState");
       st.style.display = list.length ? "none" : "block";
       st.textContent = list.length ? "" : "Ничего не найдено. Попробуйте поиск по фото 📷";
@@ -1730,7 +1905,7 @@ document.addEventListener('keydown', event => {
     async function loadRanking() {
       if(!inTelegram || !registered(state.profile) || state.rankingLoading)return;
       state.rankingLoading=true;
-      try {const d=await api('catalogInfo');state.ranking=Object.fromEntries((d.ranking || []).map(r=>[r.product_id,r]));state.rankingLoaded=true;if(['popular','rating'].includes(state.sort))renderCatalog();document.querySelectorAll('[data-product-rating]').forEach(el=>el.textContent=ratingLabel(el.dataset.productRating));}
+      try {const d=await api('catalogInfo');state.ranking=Object.fromEntries((d.ranking || []).map(r=>[r.product_id,r]));state.rankingLoaded=true;if(['popular','rating'].includes(state.sort))renderCatalog();document.querySelectorAll('[data-product-rating]').forEach(el=>el.textContent=ratingLabel(el.dataset.productRating));if(state.products.length)renderHomeRails();}
       catch {if(['popular','rating'].includes(state.sort))toast('Не удалось обновить сортировку. Попробуйте ещё раз');}
       finally {state.rankingLoading=false;}
     }
@@ -1877,7 +2052,7 @@ document.addEventListener('keydown', event => {
 
     function syncWishUi() {
       document.querySelectorAll('[data-heart]').forEach(b=>{const on=inWish(Number(b.dataset.heart));b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Убрать из избранного':'Добавить в избранное');});
-      $("mWish").textContent=state.wish.length || '';renderProductBar();
+      $("mWish").textContent=state.wish.length || '';renderProductBar();updateHomeWish();
       const grid=$("wishGrid"),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
       grid.querySelectorAll('.card').forEach(card=>{
         const id=Number(card.dataset.id);
@@ -1959,8 +2134,11 @@ document.addEventListener('keydown', event => {
     }
 
     function renderPayments() {
-      $("coPay").innerHTML = Object.entries(state.payments).map(([k, label]) => `
-        <button class="pay ${k === state.payment ? "on" : ""}" data-pay="${esc(k)}"><span class="radio"></span>${esc(label)}</button>`).join("");
+      const entries = Object.entries(state.payments);
+      $("coPay").innerHTML = entries.length
+        ? entries.map(([k, label]) => `
+        <button class="pay ${k === state.payment ? "on" : ""}" data-pay="${esc(k)}"><span class="radio"></span>${esc(label)}</button>`).join("")
+        : `<p class="muted" style="font-size:12.5px;line-height:1.55;margin:4px 0">Реквизиты для оплаты пришлёт менеджер после оформления заказа.</p>`;
     }
 
     let quoteVersion=0;
@@ -2272,6 +2450,9 @@ document.addEventListener('keydown', event => {
       $("meUser").textContent = u?.username ? "@" + u.username : (inTelegram ? "" : "Откройте магазин через Telegram");
       $("avatar").innerHTML = u?.photo_url ? `<img src="${esc(u.photo_url)}" alt="">` : esc(name[0] || "?");
       $("deliveryId").textContent=p.delivery_id || "—";
+      $("statOrders").textContent = (state.orders || []).length;
+      $("statWish").textContent = (state.wish || []).length;
+      $("statDiscount").textContent = state.promo?.current ? `−${state.promo.current.pct}%` : "0%";
 
 
       if (P) {
@@ -2304,6 +2485,7 @@ document.addEventListener('keydown', event => {
       if (d.cart) state.cart = d.cart;
       if(d.wish)wishlist.replace(d.wish,d._wishVersion ?? wishlist.version);
       if (d.promo) state.promo = d.promo;
+      if (state.products.length) renderHomeRails();
       if (d.is_admin !== undefined) $("adminGroup").style.display = d.is_admin ? "" : "none";
       if (d.support) { state.support = d.support; $("mSupport").textContent = "Частые вопросы · @" + d.support; }
       if(d.channel)state.channel=d.channel;
@@ -2468,6 +2650,7 @@ document.addEventListener('keydown', event => {
       });
       window.scrollTo(0, 0);
       applyTheme();
+      requestAnimationFrame(updateNavPill);
       if (tab === "orders") { if (state.orders) renderOrders(); loadOrders(); }
       if (tab === "cart") renderCart();
       if (tab === "wish") renderWish();
@@ -2635,16 +2818,69 @@ document.addEventListener('keydown', event => {
       renderChips(); renderCatalog();
     });
     $("search").addEventListener("input", (e) => { state.query = e.target.value; renderCatalog(); });
-    $("homeSearch").addEventListener("click", () => { showTab("catalog"); $("search").focus(); });
+    $("homeSearch").addEventListener("click", openSearch);
     $("v-home").addEventListener("click", (event) => {
+      const heart = event.target.closest("[data-heart]");
+      if (heart) { event.stopPropagation(); return toggleWish(Number(heart.dataset.heart)); }
+      const add = event.target.closest("[data-add]");
+      if (add) {
+        event.stopPropagation();
+        const pid = Number(add.dataset.add);
+        const product = state.products.find(p => p.id === pid) || state.wish.find(p => p.id === pid);
+        if (product?.options?.length) return openProduct(pid);
+        if (!cartQty(pid)) flyToCart(add);
+        return setQty(pid, cartQty(pid) + 1).then(() => { renderCatalog(); renderWish(); });
+      }
+      const quick = event.target.closest("#homeQuick [data-home-category]");
+      if (quick) { haptic(); resetCatalogDiscovery(quick.dataset.homeCategory); showTab("catalog"); return; }
+      const promo = event.target.closest("[data-home-promo]");
+      if (promo) {
+        haptic();
+        const kind = promo.dataset.homePromo;
+        if (kind === "photo") return openPhotoSearch();
+        if (kind === "delivery") return $("shopLocation").click();
+        if (kind === "reviews") return showReviews();
+        if (kind === "welcome") return showTab("profile");
+      }
       const button = event.target.closest("[data-go]");
-      if (!button) return;
-      if (button.hasAttribute("data-reset-category")) resetCatalogDiscovery();
-      showTab(button.dataset.go);
+      if (button) {
+        if (button.hasAttribute("data-reset-category")) resetCatalogDiscovery();
+        showTab(button.dataset.go);
+        return;
+      }
+      const card = event.target.closest(".card[data-id]");
+      if (card) openProduct(card.dataset.id);
     });
     $("ordersBox").addEventListener("click", (event) => {
       if (event.target.closest("[data-orders-catalog]")) showTab("catalog");
     });
+
+    /* Поиск-оверлей */
+    $("searchOverlay").addEventListener("click", (e) => {
+      if (e.target.closest("[data-close-search]")) return closeSearch();
+      if (e.target.closest("#searchScan")) { closeSearch(); return openPhotoSearch(); }
+      if (e.target.closest("#searchClear")) { $("searchInput").value = ""; renderSearchResults(""); $("searchInput").focus(); return; }
+      const cat = e.target.closest("[data-search-cat]");
+      if (cat) { closeSearch(); resetCatalogDiscovery(cat.dataset.searchCat); showTab("catalog"); return; }
+      const recent = e.target.closest("[data-search-recent]");
+      if (recent) { $("searchInput").value = recent.dataset.searchRecent; renderSearchResults(recent.dataset.searchRecent); $("searchInput").focus(); return; }
+      const open = e.target.closest("[data-open-search]");
+      if (open) {
+        addRecentSearch($("searchInput").value || state.products.find(p => p.id == open.dataset.openSearch)?.name);
+        closeSearch();
+        return openProduct(open.dataset.openSearch);
+      }
+      if (e.target.closest("#searchAll")) return applySearchToCatalog($("searchInput").value);
+    });
+    $("searchInput").addEventListener("input", (e) => renderSearchResults(e.target.value));
+    $("searchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); applySearchToCatalog(e.target.value); }
+    });
+    document.addEventListener("keydown", (e) => {
+      if ($("searchOverlay").hidden) return;
+      if (e.key === "Escape") { e.preventDefault(); closeSearch(); }
+    });
+    window.addEventListener("resize", () => requestAnimationFrame(updateNavPill));
     $("homeCategories").addEventListener("click", (event) => {
       const button = event.target.closest("[data-home-category]");
       if (!button) return;
@@ -2657,6 +2893,98 @@ document.addEventListener('keydown', event => {
       state.filters = { min: null, max: null, available: false };
       renderChips();
       renderCatalog();
+    }
+
+    /* ---------- Живой поиск ---------- */
+    const RECENT_KEY = "ramp:recent-searches";
+    const recentSearches = () => {
+      try { return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]").slice(0, 5); } catch { return []; }
+    };
+    function addRecentSearch(q) {
+      q = String(q || "").trim();
+      if (!q) return;
+      const list = [q, ...recentSearches().filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 5);
+      try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch {}
+    }
+    let searchReturnFocus = null;
+    function openSearch() {
+      if (!$("searchOverlay").hidden) return;
+      searchReturnFocus = document.activeElement;
+      $("searchOverlay").hidden = false;
+      document.body.classList.add("search-open");
+      document.querySelectorAll(".view, #tabbar").forEach(el => el.inert = true);
+      $("searchInput").value = "";
+      $("searchClear").classList.remove("show");
+      renderSearchIdle();
+      renderSearchResults("");
+      setTimeout(() => $("searchInput").focus({ preventScroll: true }), 40);
+      tg?.BackButton?.show?.();
+    }
+    function closeSearch() {
+      if ($("searchOverlay").hidden) return;
+      $("searchOverlay").hidden = true;
+      document.body.classList.remove("search-open");
+      document.querySelectorAll(".view, #tabbar").forEach(el => el.inert = false);
+      $("searchInput").blur();
+      searchReturnFocus?.focus?.({ preventScroll: true });
+      tg?.BackButton?.hide?.();
+    }
+    function renderSearchIdle() {
+      const cats = [...new Set((state.products || []).map(p => p.category).filter(Boolean))].slice(0, 8);
+      $("searchCats").innerHTML = cats.map(c =>
+        `<button data-search-cat="${esc(c)}">${esc(c)}</button>`).join("");
+      const list = recentSearches();
+      $("searchRecentWrap").hidden = !list.length;
+      $("searchRecent").innerHTML = list.map(q =>
+        `<button data-search-recent="${esc(q)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg><span>${esc(q)}</span><i aria-hidden="true">↗</i></button>`).join("");
+      const popular = [...(state.products || [])].filter(p => p.in_stock)
+        .sort((a, b) => (Number(state.ranking?.[b.id]?.sold) || 0) - (Number(state.ranking?.[a.id]?.sold) || 0))
+        .slice(0, 3);
+      $("searchPopularWrap").hidden = !popular.length;
+      $("searchPopular").innerHTML = popular.map(p => `
+        <button class="search-result" data-open-search="${p.id}">
+          ${imgTag(p.photo)}
+          <div><b>${esc(p.name)}</b><small>${esc(p.category || "RAMP")} · в наличии</small></div>
+          <span class="sr-price">${esc(fmt(p.price))}</span>
+        </button>`).join("");
+    }
+    function searchMatches(q) {
+      const query = q.trim().toLowerCase();
+      if (!query) return [];
+      return (state.products || []).filter(p =>
+        `${p.name} ${p.category || ""} ${p.sku || ""}`.toLowerCase().includes(query));
+    }
+    function renderSearchResults(q) {
+      const query = q.trim();
+      $("searchClear").classList.toggle("show", !!query);
+      if (!query) {
+        $("searchIdle").hidden = false;
+        $("searchLive").hidden = true;
+        renderSearchIdle();
+        return;
+      }
+      $("searchIdle").hidden = true;
+      $("searchLive").hidden = false;
+      const rows = searchMatches(q).slice(0, 8);
+      $("searchLiveLabel").textContent = rows.length ? `Найдено · ${rows.length}` : "Ничего не найдено";
+      $("searchResults").innerHTML = rows.map(p => `
+        <button class="search-result" data-open-search="${p.id}">
+          ${imgTag(p.photo)}
+          <div><b>${esc(p.name)}</b><small>${esc(p.category || "RAMP")} · ${p.in_stock ? "в наличии" : "нет в наличии"}</small></div>
+          <span class="sr-price">${esc(fmt(p.price))}</span>
+        </button>`).join("") || `<div class="search-empty">По запросу «${esc(query)}» ничего нет.<br>Попробуйте фото-поиск — подберём товар вручную.</div>`;
+      $("searchAll").hidden = !rows.length;
+    }
+    function applySearchToCatalog(q) {
+      const query = String(q || "").trim();
+      if (!query) return;
+      addRecentSearch(query);
+      state.query = $("search").value = query;
+      state.category = "Все";
+      $("chips").querySelectorAll(".chip").forEach(b => b.classList.toggle("active", b.dataset.cat === "Все"));
+      renderCatalog();
+      closeSearch();
+      showTab("catalog");
     }
 
     // Клики по карточкам в каталоге и желаемом
@@ -2801,9 +3129,11 @@ document.addEventListener('keydown', event => {
       if(document.visibilityState!=="visible" || !inTelegram || Date.now()-lastRefresh<4000)return;
       lastRefresh=Date.now();try {applyMe(await api("me"));syncCartUi();if(registered(state.profile) && Date.now()-(state.contentAt || 0)>60_000)loadHomeContent();if(state.tab==="orders")loadOrders();}catch{}
     });
-    tg?.BackButton.onClick(closeSheets);
+    tg?.BackButton.onClick(() => { if(!$("searchOverlay").hidden) return closeSearch(); closeSheets(); });
 
     init();
+    requestAnimationFrame(() => { updateNavPill(); updateHomeWish(); });
+    window.addEventListener("load", () => requestAnimationFrame(updateNavPill));
   </script>
 </body>
 </html>

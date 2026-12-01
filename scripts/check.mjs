@@ -7,7 +7,7 @@ let failures=0;
 function check(path,code,ts=false) {
  const target=code===null ? path : join(dir,path.replaceAll('/','-')+'.js');
  if(code!==null)writeFileSync(target,code);
- const result=spawnSync(process.execPath,[...(ts?['--experimental-transform-types']:[]),'--check',target],{encoding:'utf8'});
+ const result=spawnSync(process.execPath,[...(ts?['--experimental-strip-types']:[]),'--check',target],{encoding:'utf8'});
  if(result.status){failures++;console.error(path,result.stderr);}else console.log('OK',path);
 }
 function walk(dir) {return readdirSync(dir,{withFileTypes:true}).flatMap(f=>f.isDirectory()?walk(join(dir,f.name)):[join(dir,f.name)]);}
