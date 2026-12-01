@@ -245,7 +245,7 @@ async function adminMessage(msg: any, single: boolean) {
   if (msg.contact) return tg("sendMessage", {chat_id:chatId,text:"Регистрация проходит только в основном боте @ramp_uzbot.",reply_markup:{remove_keyboard:true}},"admin");
   if (msg.reply_to_message) return adminReply(msg);
 
-  const importLink = text.match(PDD_LINK)?.[0];
+  const importLink = text.match(PDD_LINK)?.[0]?.replace(/[),.;]+$/, "");
   if (importLink) return adminImportLink(msg, chatId, fromId, text, importLink);
 
   if (text.startsWith("/admin") || (!single && text.startsWith("/start"))) {
