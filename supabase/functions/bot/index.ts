@@ -157,6 +157,77 @@ async function adminReply(msg: any) {
   return say(r.ok ? `✅ Отправлено клиенту по заказу №${order.id}` : `❌ Не отправлено: ${r.description}`);
 }
 
+/* ===================== Импорт товара по ссылке (админ) ===================== */
+
+const PDD_LINK = /https?:\/\/(?:mobile\.yangkeduo\.com|p\.pinduoduo\.com|www\.yangkeduo\.com|yangkeduo\.com)\/[^\s]+/i;
+const LINK_RATE_CNY = 1800, LINK_RATE_USD = 12700, LINK_SHIP_USD = 9, LINK_MARGIN = 30;
+
+function linkPrice(cny: number, weight: number) {
+  const goods = cny * LINK_RATE_CNY;
+  const ship = LINK_SHIP_USD * LINK_RATE_USD * weight;
+  return Math.round((goods * (1 + LINK_MARGIN / 100) + ship) / 1000) * 1000;
+}
+
+async function parseLink(url: string) {
+  const res = await fetch("https://r.jina.ai/" + url, { headers: { Accept: "text/plain" } });
+  if (!res.ok) throw new Error("link fetch failed");
+  const text = await res.text();
+  if (/安全验证|verify you are human|captcha/i.test(text.slice(0, 3000))) throw new Error("captcha");
+  const title = (((/^Title:\s*(.+)$/m.exec(text) ?? [])[1]) || (/\n#\s+(.+)/.exec(text) ?? [])[1] || "")
+    .replace(/\s*[-–—|｜].*$/, "").trim();
+  const prices = [...text.matchAll(/[¥￥]\s*([0-9]+(?:[.,][0-9]+)?)/g)]
+    .map(m => Number(m[1].replace(",", "."))).filter(n => n > 0 && n < 100000);
+  const images = [...text.matchAll(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/g)]
+    .map(m => m[1]).filter(u => /\.(jpe?g|png|webp)(\?|$)/i.test(u));
+  return { title, cny: prices.length ? Math.min(...prices) : 0, images: [...new Set(images)].slice(0, 8) };
+}
+
+async function adminImportLink(msg: any, chatId: number, fromId: number, text: string, link: string) {
+  const say = (t: string, markup?: unknown) => tg("sendMessage", { chat_id: chatId, text: t, parse_mode: "HTML", ...(markup ? { reply_markup: markup } : {}) }, "admin");
+  const nums = text.replace(link, " ").match(/\d+(?:[.,]\d+)?/g) ?? [];
+  let cny = nums[0] ? Number(nums[0].replace(",", ".")) : 0;
+  const weight = nums[1] ? Number(nums[1].replace(",", ".")) : 1.2;
+  await say("Разбираю ссылку…");
+
+  let title = "", images: string[] = [], failed = false;
+  try {
+    const parsed = await parseLink(link);
+    title = parsed.title;
+    images = parsed.images;
+    if (!cny) cny = parsed.cny;
+  } catch { failed = true; }
+
+  if (!cny) {
+    return say(
+      `Не получилось ${failed ? "открыть страницу" : "найти цену"}.\n\n` +
+      `Пришли так: ссылка и цена в юанях (можно ещё вес):\n<code>${esc(link)} 69 1.2</code>`,
+      adminButtons,
+    );
+  }
+  if (!title) title = "Товар Pinduoduo";
+
+  const price = linkPrice(cny, weight);
+  const data = {
+    name: title.slice(0, 200), category: "Новинки", price, description: "Товар из Pinduoduo.",
+    active: true, in_stock: true, delivery_min_days: 6, delivery_max_days: 8,
+    photo: images[0] ?? null, photos: images,
+  };
+  const saved = await sb.rpc("ramp_save_catalog_product", { p_uid: fromId, p_id: null, p_data: data });
+  if (saved.error) {
+    return say(`Не удалось сохранить товар: ${esc(saved.error.message)}`, adminButtons);
+  }
+  const p = saved.data;
+  await say(
+    `✅ <b>${esc(p.name)}</b>\n` +
+    `${p.sku ? `Артикул: <code>${p.sku}</code>\n` : ""}` +
+    `Цена: <b>${fmt(p.price)}</b>\n\n` +
+    `💰 ¥${cny} + ${LINK_MARGIN}% + доставка $${LINK_SHIP_USD} × ${weight} кг\n` +
+    `📷 Фото: ${images.length ? images.length : "не найдены — добавь вручную"}\n\n` +
+    `Товар опубликован в каталоге. Если фото не открылось — замени в админке.`,
+    adminButtons,
+  );
+}
+
 async function adminMessage(msg: any, single: boolean) {
   const chatId = msg.chat.id;
   const fromId = msg.from?.id;
@@ -173,6 +244,9 @@ async function adminMessage(msg: any, single: boolean) {
 
   if (msg.contact) return tg("sendMessage", {chat_id:chatId,text:"Регистрация проходит только в основном боте @ramp_uzbot.",reply_markup:{remove_keyboard:true}},"admin");
   if (msg.reply_to_message) return adminReply(msg);
+
+  const importLink = text.match(PDD_LINK)?.[0];
+  if (importLink) return adminImportLink(msg, chatId, fromId, text, importLink);
 
   if (text.startsWith("/admin") || (!single && text.startsWith("/start"))) {
     await tg("sendMessage",{chat_id:chatId,text:"Управление магазином RAMP",reply_markup:{remove_keyboard:true}},"admin");
