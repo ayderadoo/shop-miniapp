@@ -204,7 +204,10 @@ async function adminImportLink(msg: any, chatId: number, fromId: number, text: s
       adminButtons,
     );
   }
-  if (!title) title = "Товар Pinduoduo";
+  if (!title) {
+    const fallback = text.replace(link, " ").replace(/\d+(?:[.,]\d+)?/g, " ").replace(/\s+/g, " ").trim();
+    title = fallback.slice(0, 120) || "Товар Pinduoduo";
+  }
 
   const price = linkPrice(cny, weight);
   const data = {
