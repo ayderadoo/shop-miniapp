@@ -71,7 +71,7 @@
   <div class="wrap">
     <form class="panel" id="form" autocomplete="off">
       <h1>Карточка + расчёт цены</h1>
-      <p class="sub">Вставьте фото товара, укажите цену в юанях и вес. Карточка соберётся на белом фоне в стиле RAMP, цена посчитается по формуле.</p>
+      <p class="sub">Вставьте фото товара, укажите цену в юанях и вес. Цена = товар + 30% наценки + доставка $9 за кг. Карточка соберётся на белом фоне в стиле RAMP.</p>
 
       <div class="field">
         <label for="photo">Фото товара</label>
@@ -116,7 +116,7 @@
       <div class="grid2">
         <div class="field">
           <label for="cnyRate">Курс ¥ → сум</label>
-          <input id="cnyRate" type="number" min="1" step="1" value="1770">
+          <input id="cnyRate" type="number" min="1" step="1" value="1800">
         </div>
         <div class="field">
           <label for="usdRate">Курс $ → сум</label>
@@ -152,8 +152,8 @@
 
       <div class="calc">
         <div class="calc-row"><span>Товар</span><b id="rGoods">—</b></div>
-        <div class="calc-row"><span>Доставка <i id="rShipKg" style="font-style:normal;color:var(--hint)"></i></span><b id="rShip">—</b></div>
         <div class="calc-row"><span>Наценка <i id="rMarginPct" style="font-style:normal;color:var(--hint)"></i></span><b id="rMargin">—</b></div>
+        <div class="calc-row"><span>Доставка <i id="rShipKg" style="font-style:normal;color:var(--hint)"></i></span><b id="rShip">—</b></div>
         <div class="calc-total"><span>Цена для клиента</span><b id="rTotal">—<em>сум</em></b></div>
       </div>
 
@@ -204,9 +204,8 @@
 
     const goods = cny * cnyRate;
     const ship = shipUsd * usdRate * weight;
-    const base = goods + ship;
-    const marginAmount = base * margin / 100;
-    let total = base + marginAmount;
+    const marginAmount = goods * margin / 100;
+    let total = goods + marginAmount + ship;
     if ($('round').checked) total = Math.round(total / 1000) * 1000;
 
     return { goods, ship, marginAmount, total, weight, margin, cny };
@@ -217,7 +216,7 @@
     $('rGoods').textContent = fmt(r.goods) + ' сум';
     $('rShipKg').textContent = r.weight ? `· ${r.weight} кг` : '';
     $('rShip').textContent = fmt(r.ship) + ' сум';
-    $('rMarginPct').textContent = `· ${r.margin}%`;
+    $('rMarginPct').textContent = `· ${r.margin}% от товара`;
     $('rMargin').textContent = fmt(r.marginAmount) + ' сум';
     $('rTotal').innerHTML = `${fmt(r.total)}<em>сум</em>`;
     state.price = r.total;
