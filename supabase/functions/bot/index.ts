@@ -1,7 +1,7 @@
-// Вебхук обоих Telegram-ботов RAMP. Какой бот прислал обновление — определяем по секрету вебхука.
+// Вебхук обоих Telegram-ботов RAMP. Какой бот прислал обновление - определяем по секрету вебхука.
 //  • клиентский («shop»): /start с приветствием и запросом номера, приглашения, /myid;
-//  • админский («admin»): только для админов — панель, новые заказы, чеки, ответы клиентам свайпом.
-// Подключение ботов — только через защищённые настройки админ-панели.
+//  • админский («admin»): только для админов - панель, новые заказы, чеки, ответы клиентам свайпом.
+// Подключение ботов - только через защищённые настройки админ-панели.
 import {
   ADMIN_URL, answerPhotoRequest, applyReferral, type BotKind, cfg, esc, fmt, getBotUsername, isAdmin, MINIAPP_URL,
   normPhone, relayToClient, reviewReceipt, safeEqual, sb, setOrderStatus, setupBots, shopButton, singleBot, STATUS,
@@ -62,14 +62,14 @@ async function shopStart(msg: any) {
   if (profile.blocked) return sendShop({ chat_id:chatId, text:"Доступ к магазину ограничен. Поддержка: @ramphelper" });
   const { promo } = await cfg();
 
-  // /start ref_RAMP-123456 — пришёл по приглашению
+  // /start ref_RAMP-123456 - пришёл по приглашению
   const payload = (msg.text ?? "").split(" ")[1] ?? "";
   if (payload.startsWith("ref_") || payload.startsWith("invite_")) {
     const res = await applyReferral(msg.from.id, payload.startsWith("ref_") ? payload.slice(4) : payload);
     if (res.ok) {
       await tg("sendMessage", {
         chat_id: chatId,
-        text: `🎁 Вы пришли по приглашению друга. Оформите заказ от ${fmt(promo.minQualifyingOrder)} — ` +
+        text: `🎁 Вы пришли по приглашению друга. Оформите заказ от ${fmt(promo.minQualifyingOrder)} - ` +
           `после оплаты получите купон −${promo.inviteeNextPct}% на следующий заказ.`,
       });
     }
@@ -79,15 +79,15 @@ async function shopStart(msg: any) {
   const name = msg.from.first_name ? `, ${esc(msg.from.first_name)}` : "";
   const welcome = `👋 <b>Добро пожаловать в RAMP${name}!</b>\n\n` +
     `Ваш личный ID для заказов: <code>${profile.delivery_id}</code>\n\n` +
-    `🎁 Новым покупателям — <b>скидка ${promo.welcomePct}%</b> на все заказы <b>${promo.welcomeDays} дней</b>.\n\n` +
-    `📷 <b>Не нашли товар?</b> Пришлите фото — найдём и посчитаем цену.\n\n` +
+    `🎁 Новым покупателям - <b>скидка ${promo.welcomePct}%</b> на все заказы <b>${promo.welcomeDays} дней</b>.\n\n` +
+    `📷 <b>Не нашли товар?</b> Пришлите фото - найдём и посчитаем цену.\n\n` +
     `💬 Поддержка: @${SUPPORT_USERNAME}`;
 
   if (!isUzbekPhone(profile.tg_phone)) {
     return sendShop({
       chat_id: chatId,
       parse_mode: "HTML",
-      text: welcome + "\n\n📱 <b>Подтвердите номер Узбекистана (+998)</b> — нажмите <b>«Поделиться номером»</b> внизу. Нужен ваш собственный контакт Telegram.",
+      text: welcome + "\n\n📱 <b>Подтвердите номер Узбекистана (+998)</b> - нажмите <b>«Поделиться номером»</b> внизу. Нужен ваш собственный контакт Telegram.",
       reply_markup: phoneKeyboard,
     });
   }
@@ -101,7 +101,7 @@ async function shopContact(msg: any) {
   if (!c?.user_id || c.user_id !== msg.from?.id) {
     return tg("sendMessage", {
       chat_id: chatId,
-      text: "Нужен ваш собственный номер — нажмите кнопку «Поделиться номером».",
+      text: "Нужен ваш собственный номер - нажмите кнопку «Поделиться номером».",
       reply_markup: phoneKeyboard,
     });
   }
@@ -130,7 +130,7 @@ async function shopMessage(msg: any) {
   if (!await subscriptionGate(msg.from.id, p)) return;
   if(!isUzbekPhone(p.tg_phone))return sendShop({chat_id:chatId,text:"Для продолжения поделитесь собственным номером Узбекистана (+998).",reply_markup:phoneKeyboard});
   if(text.startsWith("/myid"))return sendShop({chat_id:chatId,parse_mode:"HTML",text:`Ваш личный ID для заказов: <code>${p.delivery_id}</code>\n\nПриглашайте друзей по ссылке в разделе «Пригласить друга» в профиле.`});
-  return sendShop({chat_id:chatId,text:`Каталог, поиск по фото и заказы — в магазине 👇\nПоддержка: @${SUPPORT_USERNAME}`,reply_markup:shopButton()});
+  return sendShop({chat_id:chatId,text:`Каталог, поиск по фото и заказы - в магазине 👇\nПоддержка: @${SUPPORT_USERNAME}`,reply_markup:shopButton()});
 }
 
 /* ===================== Админский бот ===================== */
@@ -225,8 +225,8 @@ async function adminImportLink(msg: any, chatId: number, fromId: number, text: s
     `${p.sku ? `Артикул: <code>${p.sku}</code>\n` : ""}` +
     `Цена: <b>${fmt(p.price)}</b>\n\n` +
     `💰 ¥${cny} + ${LINK_MARGIN}% + доставка $${LINK_SHIP_USD} × ${weight} кг\n` +
-    `📷 Фото: ${images.length ? images.length : "не найдены — добавь вручную"}\n\n` +
-    `Товар опубликован в каталоге. Если фото не открылось — замени в админке.`,
+    `📷 Фото: ${images.length ? images.length : "не найдены - добавь вручную"}\n\n` +
+    `Товар опубликован в каталоге. Если фото не открылось - замени в админке.`,
     adminButtons,
   );
 }
@@ -237,11 +237,11 @@ async function adminMessage(msg: any, single: boolean) {
   const text: string = msg.text ?? "";
 
   if (!fromId || !(await isAdmin(fromId))) {
-    if (single) return null; // один бот на всё — клиентская часть уже ответила
+    if (single) return null; // один бот на всё - клиентская часть уже ответила
     const shop = await getBotUsername("shop");
     return tg("sendMessage", {
       chat_id: chatId,
-      text: `Это служебный бот RAMP.${shop ? ` Магазин — @${shop}` : ""}`,
+      text: `Это служебный бот RAMP.${shop ? ` Магазин - @${shop}` : ""}`,
     }, "admin");
   }
 
@@ -256,7 +256,7 @@ async function adminMessage(msg: any, single: boolean) {
     return tg("sendMessage", {
       chat_id: chatId,
       text: "Панель управления RAMP 👇\n\nСюда приходят новые заказы, чеки и заявки по фото. " +
-        "Ответьте на сообщение свайпом — ответ уйдёт клиенту.",
+        "Ответьте на сообщение свайпом - ответ уйдёт клиенту.",
       reply_markup: adminButtons,
     }, "admin");
   }
@@ -304,7 +304,7 @@ async function route(update: any, bot: BotKind) {
       }
       return;
     }
-    if (bot !== "admin") return tg("answerCallbackQuery", {callback_query_id:update.callback_query.id,text:"Управление заказами — в админском боте"}, bot);
+    if (bot !== "admin") return tg("answerCallbackQuery", {callback_query_id:update.callback_query.id,text:"Управление заказами - в админском боте"}, bot);
     return adminCallback(update.callback_query);
   }
   const msg = update.message;

@@ -367,7 +367,7 @@ body:not(.admin) .sheet-bar { max-width:780px; margin-inline:auto; }
 .admin .tab { font-size:10px; }
 .admin .content-tools { display:flex; gap:8px; align-items:center; }
 .admin .content-tools .btn { flex:1; }
-.admin .id-registry-card { border-left:3px solid var(--tile); }
+.admin .id-registry-card { border-color:var(--tile); background:rgba(24,191,198,.08); }
 .admin input[type=file],.shop input[type=file] { padding:10px 0; font-size:13px; }
 @media (min-width:700px) { .news-card { flex-basis:44%; } .content-media { grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); } }
 @media (min-width:1000px) { .admin .tab { font-size:13px; } }
@@ -533,7 +533,7 @@ body.legal-only #infoSheet { transform:none; visibility:visible; pointer-events:
 .catalog-bar {gap:10px;}
 .catalog-bar .chips {padding-top:6px;padding-bottom:6px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);}
 .catalog-bar .chips::after {content:'';flex:0 0 26px;}
-/* Кнопка темы — ровный круг вровень с «Наш канал» */
+/* Кнопка темы - ровный круг вровень с «Наш канал» */
 .hero-top .theme-toggle,.hero-top .channel-link {height:38px;box-sizing:border-box;}
 .hero-top .theme-toggle {width:38px;border-radius:999px;padding:0;}
 .hero-top .theme-toggle svg {width:20px;height:20px;}
@@ -774,7 +774,7 @@ document.addEventListener('keydown', event => {
         file=await (await fetch(await compress(file))).blob();mime='image/jpeg';
       } else if(!mime) mime=/\.mov$/i.test(file.name)?'video/quicktime':/\.mp4$/i.test(file.name)?'video/mp4':/\.webm$/i.test(file.name)?'video/webm':'';
       if(!['image/jpeg','image/png','image/webp','video/mp4','video/webm','video/quicktime'].includes(mime))throw new Error('Выберите фото или видео MP4, MOV, WebM');
-      if(file.size>(mime.startsWith('image/')?5:25)*1024*1024)throw new Error('Фото — до 5 МБ, видео — до 25 МБ');
+      if(file.size>(mime.startsWith('image/')?5:25)*1024*1024)throw new Error('Фото - до 5 МБ, видео - до 25 МБ');
       const signed=await api('createMediaUpload',{scope,mime,size:file.size});
       const response=await fetch(signed.signed_url,{method:'PUT',headers:{'Content-Type':mime,'x-upsert':'false'},body:file});
       if(!response.ok)throw new Error('Не удалось загрузить файл. Проверьте соединение и повторите');
@@ -859,7 +859,7 @@ document.addEventListener('keydown', event => {
       setSheet('Импорт товаров',`<div class="section import-panel"><h3>Сразу весь список</h3><p class="import-note">Excel .xlsx или CSV UTF-8 · до 200 товаров и 4 МБ. Совпадающие артикулы пропускаются. Фотографии добавите позже.</p>
         <button class="btn sec" data-import-template ${busy?'disabled':''}>Скачать шаблон Excel</button>
         <label class="import-drop" data-import-drop for="productImportFile" tabindex="0" role="button" aria-disabled="${busy}"><b>${busy?'Обрабатываю…':'Выбрать или перетащить файл'}</b><span>${esc(file?.name || 'Excel с данными товаров')}</span></label><input id="productImportFile" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden ${busy?'disabled':''}>
-        <details class="import-format"><summary>Как заполнить таблицу</summary><p>Обязательны <b>Артикул, Название, Цена</b>. В шаблоне есть инструкция и примеры.</p><p>Размеры и цвета разделяйте точкой с запятой: <b>S; M; XL + 10000</b>. Другие варианты — каждый с новой строки: <b>Объём: 50 мл; 100 мл + 15000</b>.</p><p>Для своих характеристик добавляйте столбцы «Бренд», «Материал» и т. п. Столбец «Параметр: Длина» создаёт выбор длины.</p><p>Похожие артикулы берутся из магазина или этого же файла. Без закреплённых связей магазин предлагает товары той же категории.</p><p>Можно также отправить файл админскому боту: команда <b>/import</b>.</p></details>
+        <details class="import-format"><summary>Как заполнить таблицу</summary><p>Обязательны <b>Артикул, Название, Цена</b>. В шаблоне есть инструкция и примеры.</p><p>Размеры и цвета разделяйте точкой с запятой: <b>S; M; XL + 10000</b>. Другие варианты - каждый с новой строки: <b>Объём: 50 мл; 100 мл + 15000</b>.</p><p>Для своих характеристик добавляйте столбцы «Бренд», «Материал» и т. п. Столбец «Параметр: Длина» создаёт выбор длины.</p><p>Похожие артикулы берутся из магазина или этого же файла. Без закреплённых связей магазин предлагает товары той же категории.</p><p>Можно также отправить файл админскому боту: команда <b>/import</b>.</p></details>
         ${error?`<p class="import-errors" role="alert">${esc(error)}</p>${!job && file?'<button class="btn sec" data-import-retry>Проверить ещё раз</button>':''}`:''}
         ${preview()}</div>`,
         job?.status==='committed'?'<button class="btn" data-import-finish>Перейти к товарам без фото</button>':canCommit?`<button class="btn" data-import-confirm ${busy?'disabled':''}>${busy?'Загружаю…':'Загрузить товары · '+job.new_count}</button>`:'');
@@ -918,9 +918,9 @@ document.addEventListener('keydown', event => {
   <div class="head">
     <div class="head-top"><div class="wm">RAMP<small>управление</small></div><div class="head-actions"><button class="theme-toggle" data-theme-toggle aria-label="Сменить тему"></button><button id="refreshAdmin" aria-label="Обновить данные">↻ Обновить</button><button id="exportAll">↓ Excel</button></div></div>
     <div class="stats" id="stats">
-      <div class="stat"><b id="sNew">—</b><span>ждут оплаты/проверки</span></div>
-      <div class="stat"><b id="sRev">—</b><span>оплачено за 30 дн.</span></div>
-      <div class="stat"><b id="sUsers">—</b><span>клиентов</span></div>
+      <div class="stat"><b id="sNew">-</b><span>ждут оплаты/проверки</span></div>
+      <div class="stat"><b id="sRev">-</b><span>оплачено за 30 дн.</span></div>
+      <div class="stat"><b id="sUsers">-</b><span>клиентов</span></div>
     </div>
   </div>
 
@@ -1125,8 +1125,8 @@ document.addEventListener('keydown', event => {
           <div class="kv"><span>Товары</span><span>${fmt(o.subtotal ?? o.total)}</span></div>
           ${o.discount_amount ? `<div class="kv"><span>${esc(o.discount_reason)} ${o.discount_pct}%</span><span>−${fmt(o.discount_amount)}</span></div>` : ""}
           <div class="kv"><span class="strong" style="color:var(--text)">К оплате</span><span class="strong">${fmt(o.total)}</span></div>
-          <div class="kv"><span>Оплата</span><span>${esc(S.payments[o.payment_method] || o.payment_method || "—")}</span></div>
-          <div class="kv"><span>Карта для оплаты</span><span>${esc(o.pay_card || "—")}</span></div>
+          <div class="kv"><span>Оплата</span><span>${esc(S.payments[o.payment_method] || o.payment_method || "-")}</span></div>
+          <div class="kv"><span>Карта для оплаты</span><span>${esc(o.pay_card || "-")}</span></div>
         </div>
         ${o.receipt_url || o.status === "review" ? `
         <div class="section">
@@ -1148,7 +1148,7 @@ document.addEventListener('keydown', event => {
           <div class="muted" style="margin-top:8px">Клиент получит уведомление о новом статусе.</div>
         </div>
         <div class="section">
-          <h3>Доставка</h3><div class="kv"><span>Постоянный ID клиента</span><b>${esc(o.delivery_id || o.user?.delivery_id || "—")}</b></div><label>Трек-номер / номер отправления</label><input id="eoTracking" maxlength="100" value="${esc(o.tracking_number || "")}"><label>Комментарий по доставке (увидит клиент)</label><textarea id="eoDeliveryNote" maxlength="1000">${esc(o.delivery_note || "")}</textarea>
+          <h3>Доставка</h3><div class="kv"><span>Постоянный ID клиента</span><b>${esc(o.delivery_id || o.user?.delivery_id || "-")}</b></div><label>Трек-номер / номер отправления</label><input id="eoTracking" maxlength="100" value="${esc(o.tracking_number || "")}"><label>Комментарий по доставке (увидит клиент)</label><textarea id="eoDeliveryNote" maxlength="1000">${esc(o.delivery_note || "")}</textarea>
           <h3 style="margin-top:14px">Клиент</h3>
           <button class="link" data-user="${o.telegram_id}">${esc(o.user?.delivery_id || o.delivery_id || "Клиент")} · ${esc(o.full_name || who(o.user) || "Открыть")}</button>
           <label>Имя</label><input id="eoName" value="${esc(o.full_name)}">
@@ -1227,11 +1227,11 @@ document.addEventListener('keydown', event => {
       S.cur = { type: "product", p: { ...p }, photos: (p.photos?.length?p.photos:p.photo?[p.photo]:[]).map(url=>({url})) };
       const render = () => setSheet(isNew ? "Новый товар" : "Товар", `
         <div class="section">
-          <h3>Фотографии товара</h3><div class="muted">До 10 фото. Первое — обложка каталога. Меняйте порядок стрелками или назначайте обложку.</div>
+          <h3>Фотографии товара</h3><div class="muted">До 10 фото. Первое - обложка каталога. Меняйте порядок стрелками или назначайте обложку.</div>
           <div class="gallery-editor" id="epPhotos">${galleryEditorHtml()}</div>
           <label class="btn sec sm" for="epFile" style="display:inline-flex;margin:0">+ Добавить фотографии</label>
           <input type="file" id="epFile" accept="image/*" multiple hidden>
-          <label for="epSku">Артикул</label><div class="sku-field"><span>RM-</span><input id="epSku" inputmode="numeric" maxlength="9" spellcheck="false" autocomplete="off" value="${esc(skuNumber(p.sku) || (isNew ? nextSkuNumber() : ""))}"></div><div class="muted">Номер от 600000 — меняйте только цифры. Новому товару подставляется следующий свободный номер. Артикул сохраняется в заказах и таблице закупок.</div>
+          <label for="epSku">Артикул</label><div class="sku-field"><span>RM-</span><input id="epSku" inputmode="numeric" maxlength="9" spellcheck="false" autocomplete="off" value="${esc(skuNumber(p.sku) || (isNew ? nextSkuNumber() : ""))}"></div><div class="muted">Номер от 600000 - меняйте только цифры. Новому товару подставляется следующий свободный номер. Артикул сохраняется в заказах и таблице закупок.</div>
           <label>Название *</label><input id="epName" maxlength="200" value="${esc(p.name)}">
           <div class="two">
             <div><label>Цена, сум *</label><input id="epPrice" inputmode="numeric" value="${esc(p.price)}"></div>
@@ -1239,7 +1239,7 @@ document.addEventListener('keydown', event => {
           </div>
           <datalist id="catList">${cats.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>
           ${cats.length ? `<div class="cat-picks">${cats.map((c) => `<button type="button" class="chip ${p.category === c ? "on" : ""}" data-pick-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}
-          <div class="muted">Категория — это раздел каталога. Выберите готовую или впишите новую, например «Наушники»: она сразу появится в каталоге отдельной кнопкой.</div>
+          <div class="muted">Категория - это раздел каталога. Выберите готовую или впишите новую, например «Наушники»: она сразу появится в каталоге отдельной кнопкой.</div>
           <label>Описание</label><textarea id="epDesc" maxlength="3000" style="min-height:110px">${esc(p.description || "")}</textarea>
           <label>Характеристики</label><textarea id="epSpecs" placeholder="Материал: хлопок&#10;Вес: 300 г">${esc((p.specs || []).map(x=>`${x.name}: ${x.value}`).join('\n'))}</textarea>
           <label>Состав</label><textarea id="epComposition" maxlength="3000" placeholder="Например: 80% хлопок, 20% полиэстер">${esc(p.composition || '')}</textarea>
@@ -1282,7 +1282,7 @@ document.addEventListener('keydown', event => {
       if (!res.ok) throw new Error("Не удалось открыть ссылку: " + res.status);
       const text = await res.text();
       if (/安全验证|captcha|verify you are human/i.test(text.slice(0, 3000))) {
-        throw new Error("Pinduoduo просит капчу — заполните название и цену вручную");
+        throw new Error("Pinduoduo просит капчу - заполните название и цену вручную");
       }
       const title = (((/^Title:\s*(.+)$/m.exec(text) || [])[1]) || (/\n#\s+(.+)/.exec(text) || [])[1] || "")
         .replace(/\s*[-–—|｜].*$/, "").trim();
@@ -1318,15 +1318,15 @@ document.addEventListener('keydown', event => {
               <datalist id="liCatList">${cats.map(c => `<option value="${esc(c)}">`).join("")}</datalist>
             </div>
           </div>
-          <div class="link-total"><span>Цена для каталога</span><b id="liTotal">${d.cny ? fmt(price) : "—"}</b></div>
-          <p class="import-note">Фото ${d.images.length ? `найдено: ${d.images.length}` : "не найдено — добавьте вручную"}. Проверьте карточку перед публикацией.</p>
+          <div class="link-total"><span>Цена для каталога</span><b id="liTotal">${d.cny ? fmt(price) : "-"}</b></div>
+          <p class="import-note">Фото ${d.images.length ? `найдено: ${d.images.length}` : "не найдено - добавьте вручную"}. Проверьте карточку перед публикацией.</p>
         ` : ""}
       </div>`;
       setSheet("Товар по ссылке", body, d
         ? `<button class="btn" data-act="linkDraft">Открыть в редакторе</button>`
         : `<button class="btn" data-act="parseLink" ${st.busy ? "disabled" : ""}>${st.busy ? "Разбираю…" : "Разобрать ссылку"}</button>`);
       if (d) {
-        const recalc = () => { const el = $("liTotal"); if (el) { const c = Number($("liCny").value.replace(",", ".")) || 0; el.textContent = c ? fmt(linkTotal(c, $("liWeight").value)) : "—"; } };
+        const recalc = () => { const el = $("liTotal"); if (el) { const c = Number($("liCny").value.replace(",", ".")) || 0; el.textContent = c ? fmt(linkTotal(c, $("liWeight").value)) : "-"; } };
         $("liCny").addEventListener("input", recalc);
         $("liWeight").addEventListener("input", recalc);
         $("liCat").addEventListener("change", () => {
@@ -1353,7 +1353,7 @@ document.addEventListener('keydown', event => {
           <button class="card ${S.uFilter==='registry'?'id-registry-card':''}" data-user="${u.telegram_id}">
             <div class="row"><span class="strong ellipsis">${esc(u.delivery_id || "")} · ${esc(u.full_name || [u.first_name, u.last_name].filter(Boolean).join(" ") || "Без имени")}</span></div>
             <div class="muted" style="margin-top:4px">${u.username ? "@" + esc(u.username) + " · " : ""}${esc(u.tg_phone || u.phone || "номер не подтверждён")}</div>
-            <div class="sku-label">Личный ID: <b>${esc(u.delivery_id || "—")}</b> · Выдан ${day(u.created_at)}</div>
+            <div class="sku-label">Личный ID: <b>${esc(u.delivery_id || "-")}</b> · Выдан ${day(u.created_at)}</div>
             ${u.blocked ? `<span class="pill red" style="margin-top:6px;display:inline-block">Заблокирован</span>` : ""}
           </button>`).join("") : `<div class="empty">Никого не нашли</div>`;
       } catch (e) { lockOut(e); }
@@ -1367,12 +1367,12 @@ document.addEventListener('keydown', event => {
       S.cur = { type: "user", u, blocked: u.blocked };
       const render = () => setSheet(name, `
         <div class="section">
-          <div class="kv"><span>Личный ID</span><b>${esc(u.delivery_id || "—")}</b></div>
-          <div class="kv"><span>Telegram</span><span>${u.username ? "@" + esc(u.username) : "—"} · ${u.telegram_id}</span></div>
+          <div class="kv"><span>Личный ID</span><b>${esc(u.delivery_id || "-")}</b></div>
+          <div class="kv"><span>Telegram</span><span>${u.username ? "@" + esc(u.username) : "-"} · ${u.telegram_id}</span></div>
           <div class="kv"><span>Телефон Telegram</span><span>${esc(u.tg_phone || "не подтверждён")}</span></div>
           <div class="kv"><span>С нами с</span><span>${day(u.created_at)}</span></div>
           <div class="kv"><span>Оплачено заказов</span><span>${fmt(d.spent)}</span></div>
-          <div class="kv"><span>Пригласил его</span><span>${d.referrer ? `<button class="link" data-user="${d.referrer.telegram_id}">${esc(d.referrer.delivery_id || who(d.referrer))}</button>` : "—"}</span></div>
+          <div class="kv"><span>Пригласил его</span><span>${d.referrer ? `<button class="link" data-user="${d.referrer.telegram_id}">${esc(d.referrer.delivery_id || who(d.referrer))}</button>` : "-"}</span></div>
           <div class="kv"><span>Пригласил друзей</span><span>${d.invited.length}</span></div>
           ${d.isAdmin ? `<div class="kv"><span>Роль</span><span class="pill">Администратор</span></div>` : ""}
         </div>
@@ -1452,13 +1452,13 @@ document.addEventListener('keydown', event => {
       $("sBox").innerHTML = `
         <div class="section">
           <h3>Боты Telegram</h3><div class="bot-state ${d.channel?.ready?'connected':''}">Подписка @ramp_uz · ${d.channel?.ready?'проверка работает':'добавьте @ramp_uzbot администратором канала'}</div><div class="muted">Кнопка меню называется RAMP. Кнопка запуска в профиле и списке чатов включается через Main Mini App в @BotFather; её надпись задаёт Telegram.</div><div class="bot-state ${bot?.configured && bot?.webhook_ok ? 'connected':''}">@${esc(bot?.username || 'ramp_uzbot')} · ${bot?.configured ? bot.webhook_ok ? 'подключён' : 'нужно обновить подключение' : 'нужен токен основного бота'}</div>
-          <div class="muted">Приветствие и регистрация — в основном боте. Заказы и панель — в админском.</div>
+          <div class="muted">Приветствие и регистрация - в основном боте. Заказы и панель - в админском.</div>
           <div class="bot-state ${d.bots?.admin?.configured && d.bots?.admin?.webhook_ok ? 'connected':''}">${d.bots?.admin?.username ? '@'+esc(d.bots.admin.username) : 'Админский бот'} · ${d.bots?.admin?.configured ? 'настроен' : 'не настроен'}</div>
           <label for="shopBotToken">Токен @ramp_uzbot из BotFather</label><input id="shopBotToken" type="password" autocomplete="new-password" placeholder="Токен основного бота" spellcheck="false">
           <div class="export-buttons"><button class="btn" data-act="saveShopBot">Подключить основной бот</button><button class="btn sec" data-act="setupBots">Обновить подключение</button></div>
           ${bot?.error ? `<div class="muted" style="margin-top:8px">Telegram: ${esc(bot.error)}</div>` : ''}
         </div>
-        <div class="section"><h3>Таблицы</h3><div class="muted">Excel скачает все разделы отдельными листами. CSV — выбранный раздел для Google Таблиц или Excel.</div>
+        <div class="section"><h3>Таблицы</h3><div class="muted">Excel скачает все разделы отдельными листами. CSV - выбранный раздел для Google Таблиц или Excel.</div>
           <label for="exportEntity">Раздел для CSV</label><select id="exportEntity"><option value="orders">Заказы</option><option value="users">Клиенты</option><option value="products">Товары</option><option value="requests">Заявки по фото</option><option value="coupons">Купоны</option><option value="identifiers">Реестр ID</option><option value="procurement">Закупка по артикулам</option><option value="news">Истории</option><option value="reviews">Отзывы</option><option value="faq">Частые вопросы</option></select>
           <div class="export-buttons"><button class="btn" data-act="exportXlsx">Скачать Excel</button><button class="btn sec" data-act="exportCsv">Скачать CSV</button></div>
         </div>
@@ -1533,7 +1533,7 @@ document.addEventListener('keydown', event => {
           const expired=n.expires_at && new Date(n.expires_at)<=new Date(),active=n.published && !expired,m=n.media?.[0];
           const cover=m?.mime?.startsWith('image/')?`<img class="story-admin-cover" src="${esc(m.url)}" alt="">`:`<span class="story-admin-cover">${m?'▶':'R'}</span>`;
           return `<button class="card" data-edit-story="${n.id}"><div class="pr">${cover}<div class="story-admin-copy"><div class="row"><b>${esc(n.title)}</b><span class="content-state ${active?'live':''}">${!n.published?'Скрыта':expired?'Истекла':'Активна'}</span></div><p class="muted" style="margin-top:7px">${n.expires_at?'До '+dt(n.expires_at):'Пока не уберёте'}</p><p class="small ellipsis" style="margin-top:6px">${esc(n.body)}</p></div></div></button>`;
-        }).join('') || '<div class="empty">Добавьте фото или видео — покупатели увидят его в историях на главной.</div>'):
+        }).join('') || '<div class="empty">Добавьте фото или видео - покупатели увидят его в историях на главной.</div>'):
           (S.reviews.map(r=>`<article class="card">${RampContent.review(r)}<div class="row"><span class="content-state ${r.status==='approved'?'live':''}">${({pending:'На проверке',approved:'Опубликован',rejected:'Скрыт'})[r.status]}</span><button class="btn sec sm" data-edit-review="${r.id}">${r.source==='store'?'Редактировать':'Проверить отзыв'}</button></div>${r.product ? `<p class="muted" style="margin-top:8px">${esc(r.product.sku || '')} · ${esc(r.product.name)}</p>`:''}</article>`).join('') || '<div class="empty">Отзывов в этом разделе пока нет.</div>');
       }catch(e){lockOut(e);}
     }
@@ -1579,7 +1579,7 @@ document.addEventListener('keydown', event => {
     function storyEditor(n=null) {
       clearStoryPreview();n=n || {title:'',body:'',published:true,duration_hours:24,media:[]};
       const lifetime=n.duration_hours===null?'forever':String(n.duration_hours || 24);
-      const render=()=>setSheet(n.id?'История RAMP':'Новая история',`<div class="section"><h3>Фото или видео</h3><div class="muted">До 5 файлов. Фото — до 5 МБ, видео — до 25 МБ.</div><div class="story-upload-actions"><button class="btn" data-pick-story="photo">+ Фото</button><button class="btn sec" data-pick-story="video">+ Видео</button></div><input id="storyFiles" type="file" accept="image/*,video/mp4,video/quicktime,video/webm" multiple hidden><div class="story-file-info" id="storyFileInfo">${n.media.length?'Можно оставить прежние файлы или заменить их.':'Выберите файлы для истории.'}</div><div id="storyFilePreview" class="story-admin-preview"></div>${RampContent.keep(n.media)}<label for="storyTitle">Подпись (необязательно)</label><input id="storyTitle" maxlength="160" value="${esc(n.title)}" placeholder="Например: новое поступление"><label for="storyBody">Текст (необязательно)</label><textarea id="storyBody" maxlength="6000" placeholder="Добавьте подробности">${esc(n.body)}</textarea><div class="story-lifetime"><label for="storyLifetime">Сколько показывать</label><select id="storyLifetime">${[['1','1 час'],['6','6 часов'],['12','12 часов'],['24','24 часа — по умолчанию'],['48','48 часов'],['168','7 дней'],['forever','Пока не уберу']].map(([v,t])=>`<option value="${v}" ${lifetime===v?'selected':''}>${t}</option>`).join('')}</select><div class="muted" style="margin-top:8px">После окончания срока история исчезнет у покупателей. Постоянная останется до снятия с публикации или удаления.</div></div><label class="content-check"><input id="storyPublished" type="checkbox" ${n.published?'checked':''}> Показывать покупателям</label>${n.expires_at?`<div class="muted">Текущий срок: до ${dt(n.expires_at)}. Если срок уже истёк, сохранение с включённым показом опубликует историю заново.</div>`:''}</div>${n.id?'<div class="section"><button class="btn danger" data-delete-story>Удалить историю</button></div>':''}`,`<button class="btn" data-save-story>${n.id?'Сохранить историю':'Опубликовать историю'}</button>`);
+      const render=()=>setSheet(n.id?'История RAMP':'Новая история',`<div class="section"><h3>Фото или видео</h3><div class="muted">До 5 файлов. Фото - до 5 МБ, видео - до 25 МБ.</div><div class="story-upload-actions"><button class="btn" data-pick-story="photo">+ Фото</button><button class="btn sec" data-pick-story="video">+ Видео</button></div><input id="storyFiles" type="file" accept="image/*,video/mp4,video/quicktime,video/webm" multiple hidden><div class="story-file-info" id="storyFileInfo">${n.media.length?'Можно оставить прежние файлы или заменить их.':'Выберите файлы для истории.'}</div><div id="storyFilePreview" class="story-admin-preview"></div>${RampContent.keep(n.media)}<label for="storyTitle">Подпись (необязательно)</label><input id="storyTitle" maxlength="160" value="${esc(n.title)}" placeholder="Например: новое поступление"><label for="storyBody">Текст (необязательно)</label><textarea id="storyBody" maxlength="6000" placeholder="Добавьте подробности">${esc(n.body)}</textarea><div class="story-lifetime"><label for="storyLifetime">Сколько показывать</label><select id="storyLifetime">${[['1','1 час'],['6','6 часов'],['12','12 часов'],['24','24 часа - по умолчанию'],['48','48 часов'],['168','7 дней'],['forever','Пока не уберу']].map(([v,t])=>`<option value="${v}" ${lifetime===v?'selected':''}>${t}</option>`).join('')}</select><div class="muted" style="margin-top:8px">После окончания срока история исчезнет у покупателей. Постоянная останется до снятия с публикации или удаления.</div></div><label class="content-check"><input id="storyPublished" type="checkbox" ${n.published?'checked':''}> Показывать покупателям</label>${n.expires_at?`<div class="muted">Текущий срок: до ${dt(n.expires_at)}. Если срок уже истёк, сохранение с включённым показом опубликует историю заново.</div>`:''}</div>${n.id?'<div class="section"><button class="btn danger" data-delete-story>Удалить историю</button></div>':''}`,`<button class="btn" data-save-story>${n.id?'Сохранить историю':'Опубликовать историю'}</button>`);
       S.cur={type:'story',n,render};openSheet(render);
     }
     async function saveStory(btn) {
@@ -1707,7 +1707,7 @@ document.addEventListener('keydown', event => {
       const move=e.target.closest('[data-photo-move]'),cover=e.target.closest('[data-photo-cover]'),remove=e.target.closest('[data-photo-remove]');
       if(move||cover||remove){if(S.cur.photosBusy)return;const photos=S.cur.photos;if(remove)photos.splice(Number(remove.dataset.photoRemove),1);if(cover)photos.unshift(...photos.splice(Number(cover.dataset.photoCover),1));if(move){const i=Number(move.dataset.photoIndex),j=i+Number(move.dataset.photoMove);if(j>=0 && j<photos.length)[photos[i],photos[j]]=[photos[j],photos[i]];}$("epPhotos").innerHTML=galleryEditorHtml();return;}
 
-      if(e.target.closest("[data-apply-template]")){const t=optionTemplates[$("optionTemplate").value];if(!t)return toast("Выберите набор");if(readOptions().some(o=>o.name===t.name))return toast("Такой параметр уже есть — отредактируйте его");$("optionEditors").insertAdjacentHTML("beforeend",optionEditor({name:t.name,values:t.values.map(label=>({label,add:0}))}));return;}
+      if(e.target.closest("[data-apply-template]")){const t=optionTemplates[$("optionTemplate").value];if(!t)return toast("Выберите набор");if(readOptions().some(o=>o.name===t.name))return toast("Такой параметр уже есть - отредактируйте его");$("optionEditors").insertAdjacentHTML("beforeend",optionEditor({name:t.name,values:t.values.map(label=>({label,add:0}))}));return;}
       const removeOption=e.target.closest("[data-remove-option]");
       if(removeOption)return removeOption.closest("[data-option-row]").remove();
       if(e.target.closest('[data-act="addOption"]'))return $("optionEditors").insertAdjacentHTML("beforeend",optionEditor());
@@ -1738,7 +1738,7 @@ document.addEventListener('keydown', event => {
         linkImport.busy = true; linkImport.error = ""; linkImport.data = null; renderLinkImport();
         try {
           const d = await parsePddLink(linkImport.url);
-          if (!d.title && !d.cny) throw new Error("Страница не отдала данные — заполните название и цену вручную");
+          if (!d.title && !d.cny) throw new Error("Страница не отдала данные - заполните название и цену вручную");
           linkImport.data = { ...d, weight: 1.2, category: "" };
         } catch (err) {
           linkImport.error = err.message;
@@ -1795,7 +1795,7 @@ document.addEventListener('keydown', event => {
         const specs=$("epSpecs").value.split("\n").map(line=>{const at=line.indexOf(":");return at>0?{name:line.slice(0,at).trim(),value:line.slice(at+1).trim()}:{name:'',value:''};}).filter(x=>x.name && x.value);
         const price = Number(String($("epPrice").value).replace(/\s/g, ""));
         const skuNo=$("epSku").value.replace(/\D/g,"");
-        if(skuNo && (Number(skuNo)<600000 || skuNo.length>9))return toast("Артикул — номер от 600000, например 600001");
+        if(skuNo && (Number(skuNo)<600000 || skuNo.length>9))return toast("Артикул - номер от 600000, например 600001");
         if (!$("epName").value.trim()) return toast("Укажите название");
         if (!price || price <= 0) return toast("Укажите цену");
         const payload={id:P.id,sku:skuNo?`RM-${Number(skuNo)}`:"",name:$("epName").value,price,category:$("epCat").value,description:$("epDesc").value,active:P.active,in_stock:P.in_stock,options,specs,composition:$("epComposition").value,care:$("epCare").value,delivery_min_days,delivery_max_days,delivery_note:$("epDeliveryNote").value,related_ids};
@@ -1872,7 +1872,7 @@ document.addEventListener('keydown', event => {
     const exportColumns={
       identifiers:[["telegram_id","Telegram ID"],["delivery_id","Личный ID"],["issued_at","Выдан"]],
       procurement:[["id","Заказ №"],["delivery_id","Личный ID"],["status","Статус"],["sku","Артикул"],["name","Название"],["variant","Выбранные параметры"],["qty","Количество"],["unit_price","Цена за штуку"],["total","Сумма"]],
-      news:[["id","История №"],["title","Подпись"],["body","Текст"],["published","Показывать"],["duration_hours","Часов (пусто — постоянно)"],["published_at","Опубликована"],["expires_at","Истекает"],["created_at","Создана"]],
+      news:[["id","История №"],["title","Подпись"],["body","Текст"],["published","Показывать"],["duration_hours","Часов (пусто - постоянно)"],["published_at","Опубликована"],["expires_at","Истекает"],["created_at","Создана"]],
       reviews:[["id","Отзыв №"],["product_id","Товар №"],["author_name","Автор"],["rating","Оценка"],["body","Текст"],["source","Тип публикации"],["origin_name","Площадка-источник"],["origin_url","Ссылка на оригинал"],["status","Статус"],["created_at","Дата"]],
       orders:[["id","Заказ №"],["delivery_id","Личный ID"],["tracking_number","Трек-номер"],["created_at","Дата"],["telegram_id","Telegram ID"],["status","Статус"],["full_name","Получатель"],["phone","Телефон"],["address","Адрес"],["items","Товары"],["subtotal","Сумма товаров"],["discount_pct","Скидка %"],["discount_amount","Скидка, сум"],["total","Итого, сум"],["payment_method","Способ оплаты"],["pay_card","Карта"],["comment","Комментарий"]],
       users:[["user_no","Клиент №"],["delivery_id","Личный ID"],["telegram_id","Telegram ID"],["first_name","Имя"],["last_name","Фамилия"],["username","Username"],["tg_phone","Телефон Telegram"],["full_name","Получатель"],["phone","Телефон доставки"],["city","Город"],["address","Адрес"],["referred_by","Пригласил, Telegram ID"],["ref_rewarded","Реферальный купон выдан"],["blocked","Заблокирован"],["note","Заметка"],["created_at","Регистрация"]],

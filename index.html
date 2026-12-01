@@ -198,7 +198,7 @@
     let frame=0,index=0;
     root._galleryDispose=()=>{controller.abort();cancelAnimationFrame(frame);};
     const sources=[...new Set(photos.filter(Boolean))].slice(0,10);
-    root.innerHTML=sources.length?`<div class="product-gallery" role="region" aria-roledescription="карусель" aria-label="Фотографии: ${esc(name)}"><div class="gallery-track" tabindex="0">${sources.map((url,i)=>`<div class="gallery-slide" role="group" aria-label="${i+1} из ${sources.length}"><img class="img" src="${esc(url)}" alt="${esc(name)} — фото ${i+1}" ${i?'loading="lazy"':'fetchpriority="high"'} decoding="async" draggable="false"></div>`).join('')}</div>${sources.length>1?`<button class="gallery-arrow prev" data-gallery-step="-1" aria-label="Предыдущее фото">‹</button><button class="gallery-arrow next" data-gallery-step="1" aria-label="Следующее фото">›</button><span class="gallery-counter" aria-live="polite">1 / ${sources.length}</span><div class="gallery-dots">${sources.map((_,i)=>`<button data-gallery-index="${i}" class="${i===0?'on':''}" aria-label="Фото ${i+1}" aria-pressed="${i===0}"></button>`).join('')}</div>`:''}</div>`:'<div class="gallery-placeholder">RAMP</div>';
+    root.innerHTML=sources.length?`<div class="product-gallery" role="region" aria-roledescription="карусель" aria-label="Фотографии: ${esc(name)}"><div class="gallery-track" tabindex="0">${sources.map((url,i)=>`<div class="gallery-slide" role="group" aria-label="${i+1} из ${sources.length}"><img class="img" src="${esc(url)}" alt="${esc(name)} - фото ${i+1}" ${i?'loading="lazy"':'fetchpriority="high"'} decoding="async" draggable="false"></div>`).join('')}</div>${sources.length>1?`<button class="gallery-arrow prev" data-gallery-step="-1" aria-label="Предыдущее фото">‹</button><button class="gallery-arrow next" data-gallery-step="1" aria-label="Следующее фото">›</button><span class="gallery-counter" aria-live="polite">1 / ${sources.length}</span><div class="gallery-dots">${sources.map((_,i)=>`<button data-gallery-index="${i}" class="${i===0?'on':''}" aria-label="Фото ${i+1}" aria-pressed="${i===0}"></button>`).join('')}</div>`:''}</div>`:'<div class="gallery-placeholder">RAMP</div>';
     const track=root.querySelector('.gallery-track');if(!track)return;
     const counter=root.querySelector('.gallery-counter');
     const sync=()=>{frame=0;index=Math.max(0,Math.min(sources.length-1,Math.round(track.scrollLeft/(track.clientWidth||1))));if(counter)counter.textContent=`${index+1} / ${sources.length}`;root.querySelectorAll('[data-gallery-index]').forEach((dot,i)=>{dot.classList.toggle('on',i===index);dot.setAttribute('aria-pressed',String(i===index));});};
@@ -398,7 +398,7 @@
     .tab svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8;
       stroke-linecap: round; stroke-linejoin: round; }
     .tab.active { color: var(--accent); }
-    /* Активная вкладка: короткая наклонная полоска сверху — та же диагональ, что в шапке */
+    /* Активная вкладка: короткая наклонная полоска сверху - та же диагональ, что в шапке */
     .tab.active::before {
       content: ""; position: absolute; top: 0; left: 50%; width: 26px; height: 4px;
       background: var(--tile); transform: translateX(-50%) skewX(-30deg); border-radius: 0 0 2px 2px;
@@ -475,7 +475,7 @@
     .id-card .val { font-family: var(--display); font-size: 24px; letter-spacing: .5px; margin-top: 2px; }
     .pill-btn { border-radius: 12px; padding: 10px 14px; font-weight: 800; font-size: 14px; background: var(--bg2); color: var(--link); flex: none; }
 
-    /* Карточка ранга — та же лазурная плашка с бирюзовой диагональю, что в шапке */
+    /* Карточка ранга - та же лазурная плашка с бирюзовой диагональю, что в шапке */
     .rank-card { position: relative; overflow: hidden; background: var(--lapis); color: #fff; border-radius: var(--radius);
       margin: 12px 16px; padding: 16px; }
     .rank-card::after { content: ""; position: absolute; right: -10px; top: 0; bottom: 0; width: 46%;
@@ -541,7 +541,7 @@
     .notice { background: color-mix(in srgb, var(--sun) 22%, var(--bg)); border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.4; }
     .notice .btn { margin-top: 10px; }
 
-    /* Карточка товара и оформление — полноэкранные листы */
+    /* Карточка товара и оформление - полноэкранные листы */
     .sheet { position: fixed; inset: 0; background: var(--bg); z-index: 30; overflow-y: auto;
       transform: translateY(100%); transition: transform .25s ease; padding-bottom: calc(110px + var(--safe-b)); }
     .sheet.open { transform: translateY(0); }
@@ -768,7 +768,7 @@ body:not(.admin) .sheet-bar { max-width:780px; margin-inline:auto; }
 .admin .tab { font-size:10px; }
 .admin .content-tools { display:flex; gap:8px; align-items:center; }
 .admin .content-tools .btn { flex:1; }
-.admin .id-registry-card { border-left:3px solid var(--tile); }
+.admin .id-registry-card { border-color:var(--tile); background:rgba(24,191,198,.08); }
 .admin input[type=file],.shop input[type=file] { padding:10px 0; font-size:13px; }
 @media (min-width:700px) { .news-card { flex-basis:44%; } .content-media { grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); } }
 @media (min-width:1000px) { .admin .tab { font-size:13px; } }
@@ -934,7 +934,7 @@ body.legal-only #infoSheet { transform:none; visibility:visible; pointer-events:
 .catalog-bar {gap:10px;}
 .catalog-bar .chips {padding-top:6px;padding-bottom:6px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);}
 .catalog-bar .chips::after {content:'';flex:0 0 26px;}
-/* Кнопка темы — ровный круг вровень с «Наш канал» */
+/* Кнопка темы - ровный круг вровень с «Наш канал» */
 .hero-top .theme-toggle,.hero-top .channel-link {height:38px;box-sizing:border-box;}
 .hero-top .theme-toggle {width:38px;border-radius:999px;padding:0;}
 .hero-top .theme-toggle svg {width:20px;height:20px;}
@@ -1162,7 +1162,7 @@ document.addEventListener('keydown', event => {
         file=await (await fetch(await compress(file))).blob();mime='image/jpeg';
       } else if(!mime) mime=/\.mov$/i.test(file.name)?'video/quicktime':/\.mp4$/i.test(file.name)?'video/mp4':/\.webm$/i.test(file.name)?'video/webm':'';
       if(!['image/jpeg','image/png','image/webp','video/mp4','video/webm','video/quicktime'].includes(mime))throw new Error('Выберите фото или видео MP4, MOV, WebM');
-      if(file.size>(mime.startsWith('image/')?5:25)*1024*1024)throw new Error('Фото — до 5 МБ, видео — до 25 МБ');
+      if(file.size>(mime.startsWith('image/')?5:25)*1024*1024)throw new Error('Фото - до 5 МБ, видео - до 25 МБ');
       const signed=await api('createMediaUpload',{scope,mime,size:file.size});
       const response=await fetch(signed.signed_url,{method:'PUT',headers:{'Content-Type':mime,'x-upsert':'false'},body:file});
       if(!response.ok)throw new Error('Не удалось загрузить файл. Проверьте соединение и повторите');
@@ -1245,11 +1245,9 @@ document.addEventListener('keydown', event => {
 
     <div class="hero-shell" id="homeHero">
       <div class="hero-show" aria-hidden="true">
-        <span class="hero-orb"></span>
-        <span class="hero-beam"></span>
         <span class="hero-watermark">RAMP</span>
       </div>
-      <div class="hero-float"><span class="hero-float-ic" aria-hidden="true">✦</span><span><b>6–8 дней</b><small>доставка по Ташкенту</small></span></div>
+      <div class="hero-float"><span class="hero-float-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 16V6h11v10M14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span><b>6–8 дней</b><small>доставка по Ташкенту</small></span></div>
       <div class="hero-copy">
         <span class="hero-eyebrow"><i aria-hidden="true"></i> Новая коллекция</span>
         <h1>Найди своё<br><span>в RAMP</span></h1>
@@ -1290,7 +1288,7 @@ document.addEventListener('keydown', event => {
 
     <button class="photo-cta" data-go="photo">
       <span class="photo-cta-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
-      <span><b>Ищешь конкретный товар?</b><small>Пришли фото или видео — подберём и посчитаем цену</small></span>
+      <span><b>Ищешь конкретный товар?</b><small>Пришли фото или видео - подберём и посчитаем цену</small></span>
       <span class="arrow" aria-hidden="true">→</span>
     </button>
   </section>
@@ -1329,7 +1327,7 @@ document.addEventListener('keydown', event => {
   <div class="photo-overlay" id="photoOverlay" hidden>
     <div class="photo-backdrop" data-close-photo aria-hidden="true"></div>
     <section class="photo-sheet" id="photoDialog" role="dialog" aria-modal="true" aria-labelledby="photoTitle" aria-describedby="photoIntro" tabindex="-1">
-      <header class="photo-sheet-head"><button class="photo-close" data-close-photo aria-label="Закрыть поиск по фото">×</button><h1 id="photoTitle">Найдём по фото</h1><p id="photoIntro">Пришли фото или короткое видео — найдём похожий товар и уточним цену.</p></header>
+      <header class="photo-sheet-head"><button class="photo-close" data-close-photo aria-label="Закрыть поиск по фото">×</button><h1 id="photoTitle">Найдём по фото</h1><p id="photoIntro">Пришли фото или короткое видео - найдём похожий товар и уточним цену.</p></header>
       <div class="photo-sheet-body" id="photoSheetBody">
         <label class="drop" id="drop" for="photoInput" role="button" tabindex="0" aria-controls="photoInput"><span class="photo-upload-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg></span><b>Добавить фото или видео</b><small>Видео до 60 секунд · до 50 МБ</small></label>
         <input type="file" id="photoInput" accept="image/*,video/mp4,video/quicktime,video/webm" hidden>
@@ -1339,9 +1337,9 @@ document.addEventListener('keydown', event => {
         <label for="photoComment">Комментарий</label><textarea id="photoComment" maxlength="500" placeholder="Размер, цвет или другие детали"></textarea>
         <button class="btn" id="photoSend" disabled>Отправить на поиск</button>
         <details class="photo-request-history" id="photoRequestHistory"><summary>Мои заявки</summary><div id="photoList"><div class="muted">Загрузка…</div></div></details>
-        <p class="photo-reply-note">Ответ придёт сюда и в бот — обычно в течение дня.</p>
+        <p class="photo-reply-note">Ответ придёт сюда и в бот - обычно в течение дня.</p>
         <div class="photo-reco" id="photoReco" hidden>
-          <div class="photo-reco-head"><b id="photoRecoTitle">Пока ищем — посмотрите похожее</b><span>из каталога</span></div>
+          <div class="photo-reco-head"><b id="photoRecoTitle">Пока ищем - посмотрите похожее</b><span>из каталога</span></div>
           <div class="photo-reco-rail" id="photoRecoRail"></div>
         </div>
       </div>
@@ -1378,7 +1376,7 @@ document.addEventListener('keydown', event => {
     <div class="me">
       <div class="avatar" id="avatar">?</div>
       <div style="min-width:0">
-        <div class="title" id="meName">—</div>
+        <div class="title" id="meName">-</div>
         <div class="muted" id="meUser"></div>
       </div>
     </div>
@@ -1391,12 +1389,12 @@ document.addEventListener('keydown', event => {
 
     <details class="ramp-profile-summary">
     <summary>ID для заказов и бонусы</summary>
-    <div class="section"><div class="muted">Ваш личный ID для заказов</div><div class="id-card" style="margin-top:8px"><b class="delivery-id" id="deliveryId">—</b><button class="pill-btn" id="copyDeliveryId">Копировать</button></div><div class="muted" style="margin-top:10px">Указывайте этот ID при обращении по заказам и доставке.</div></div>
+    <div class="section"><div class="muted">Ваш личный ID для заказов</div><div class="id-card" style="margin-top:8px"><b class="delivery-id" id="deliveryId">-</b><button class="pill-btn" id="copyDeliveryId">Копировать</button></div><div class="muted" style="margin-top:10px">Указывайте этот ID при обращении по заказам и доставке.</div></div>
     <div class="section referral-card"><h3>Пригласить друга</h3><p class="muted" id="referralSummary">Бонусы за покупки друзей</p><button class="btn" id="copyInviteLink" style="margin-top:14px" disabled>Копировать ссылку приглашения</button><button class="legal-link" data-open-sheet="invite">Условия и бонусы →</button></div>
 
     <button class="rank-card" id="discCard" data-open-sheet="discounts" style="display:block;width:calc(100% - 32px);text-align:left">
       <div class="lbl">Ваша скидка сейчас</div>
-      <div class="rk" id="dcPct">—</div>
+      <div class="rk" id="dcPct">-</div>
       <div class="disc" id="dcReason"></div>
       <div class="next" id="dcNote" style="margin-top:8px"></div>
       <div class="bonus"><b id="dcCoupons">0</b><span id="dcCouponsLbl">купонов</span></div>
@@ -1436,7 +1434,7 @@ document.addEventListener('keydown', event => {
       </button>
       <button class="item" data-go="photo">
         <svg class="ic" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>
-        <span class="t">Найти товар по фото<small>Пришлите фото — подберём и посчитаем цену</small></span><i class="chev"></i>
+        <span class="t">Найти товар по фото<small>Пришлите фото - подберём и посчитаем цену</small></span><i class="chev"></i>
       </button>
     </div>
 
@@ -1517,7 +1515,7 @@ document.addEventListener('keydown', event => {
     <div class="top"><h1>Оформление</h1></div>
     <div class="section" id="coPhoneNotice" style="display:none;padding:0;background:none">
       <div class="notice">
-        Подтвердите номер телефона — так мы сможем связаться с вами по заказу.
+        Подтвердите номер телефона - так мы сможем связаться с вами по заказу.
         <button class="btn" id="coConfirmPhone">Подтвердить номер</button>
       </div>
     </div>
@@ -1528,7 +1526,7 @@ document.addEventListener('keydown', event => {
     </div>
     <div class="section">
       <h3>Получатель</h3>
-      <div class="muted">На эти данные оформляется посылка — заполните как в паспорте</div>
+      <div class="muted">На эти данные оформляется посылка - заполните как в паспорте</div>
       <label for="coName">Фамилия и имя *</label>
       <input id="coName" maxlength="120" autocomplete="name" placeholder="Каримов Азиз">
       <label for="coPhone">Телефон получателя *</label>
@@ -1542,7 +1540,7 @@ document.addEventListener('keydown', event => {
     </div>
     <div class="section muted">
       После оформления вы получите номер карты для оплаты. Переведите сумму и отправьте скриншот чека
-      в разделе «Заказы» — после проверки заказ будет подтверждён.
+      в разделе «Заказы» - после проверки заказ будет подтверждён.
       <div class="legal-links"><button data-legal="offer">Публичная оферта</button><button data-legal="privacy">Политика конфиденциальности</button></div>
     </div>
   </div>
@@ -1585,7 +1583,7 @@ document.addEventListener('keydown', event => {
       <div id="searchIdle">
         <div class="search-label">Категории</div>
         <div class="search-chips" id="searchCats"></div>
-        <p class="search-hint">Начните вводить название товара или выберите категорию — покажем подходящее.</p>
+        <p class="search-hint">Начните вводить название товара или выберите категорию - покажем подходящее.</p>
         <div id="searchRecentWrap" hidden>
           <div class="search-label">Недавние запросы</div>
           <div class="search-recent" id="searchRecent"></div>
@@ -1635,7 +1633,7 @@ document.addEventListener('keydown', event => {
   <div class="toast" id="toast"></div>
 
   <script>
-    // Публичные ключи Supabase: каталог читается напрямую, всё личное — через серверную функцию api
+    // Публичные ключи Supabase: каталог читается напрямую, всё личное - через серверную функцию api
     const SUPABASE_URL = "https://wtfeujuyklteisnrqksl.supabase.co";
     const SUPABASE_KEY = "sb_publishable__g5mXUbkj8-pDwIjBJOpRg_gX6KHdpk";
 
@@ -1829,7 +1827,7 @@ document.addEventListener('keydown', event => {
         </button>
         <button class="promo promo-aqua" data-home-promo="photo">
           <span class="promo-kicker">Подбор</span><b>Ищем по фото и видео</b>
-          <small>Пришлите снимок — найдём товар и цену</small><span class="promo-arrow" aria-hidden="true">→</span>
+          <small>Пришлите снимок - найдём товар и цену</small><span class="promo-arrow" aria-hidden="true">→</span>
         </button>
         <button class="promo promo-gold" data-home-promo="delivery">
           <span class="promo-kicker">Доставка</span><b>6–8 дней до Ташкента</b>
@@ -1942,7 +1940,7 @@ document.addEventListener('keydown', event => {
       const detail=(title,body)=>`<details class="product-detail"><summary>${title}</summary>${body}</details>`;
       $("psSpecs").innerHTML = (p.specs?.length?detail('Характеристики',p.specs.map(x=>`<div class="spec-row"><span>${esc(x.name)}</span><span>${esc(x.value)}</span></div>`).join('')):'')+
         (p.composition?detail('Состав',`<p class="body-copy">${esc(p.composition)}</p>`):'')+(p.care?detail('Уход',`<p class="body-copy">${esc(p.care)}</p>`):'')+
-        detail('Доставка',`<p class="body-copy">По Ташкенту — ориентировочно ${RampCatalog.delivery(p)}, курьером на ваш адрес. ${esc(p.delivery_note || '')}</p><p class="body-copy">Доставка в регионы — по согласованию с @ramphelper. Для отдельных товаров срок может достигать 21–24 дней.</p>`)+
+        detail('Доставка',`<p class="body-copy">По Ташкенту - ориентировочно ${RampCatalog.delivery(p)}, курьером на ваш адрес. ${esc(p.delivery_note || '')}</p><p class="body-copy">Доставка в регионы - по согласованию с @ramphelper. Для отдельных товаров срок может достигать 21–24 дней.</p>`)+
         (p.sku?`<button class="sku-note" data-copy-sku="${esc(p.sku)}" aria-label="Скопировать артикул ${esc(p.sku)}">Артикул ${esc(p.sku)}</button>`:'')+
         `<button class="btn secondary" data-product-reviews="${p.id}" style="margin-top:16px">Отзывы о товаре →</button>`;
       renderRelated(p);
@@ -2104,7 +2102,7 @@ document.addEventListener('keydown', event => {
               <div class="grow">
                 <div class="name" data-open="${c.product.id}">${esc(c.product.name)}</div>
                 <div class="price">${fmt(unitPrice(c) * c.qty)}</div>
-                ${c.variant ? `<div class="variant-note">${esc(c.variant)}</div>` : ""}${isAvailable(c) ? "" : `<div class="stock-note">${esc(c.note || "Нет в наличии — не войдёт в заказ")}</div>`}
+                ${c.variant ? `<div class="variant-note">${esc(c.variant)}</div>` : ""}${isAvailable(c) ? "" : `<div class="stock-note">${esc(c.note || "Нет в наличии - не войдёт в заказ")}</div>`}
                 <div class="stepper">
                   <button data-qty="${c.product.id}" data-variant="${esc(c.variant || "")}" data-d="-1">−</button><span>${c.qty}</span><button data-qty="${c.product.id}" data-variant="${esc(c.variant || "")}" data-d="1">+</button>
                 </div>
@@ -2231,7 +2229,7 @@ document.addEventListener('keydown', event => {
             }
           } catch {}
         }
-        toast("Номер отправлен боту — обновите страницу через минуту");
+        toast("Номер отправлен боту - обновите страницу через минуту");
       });
     }
 
@@ -2263,18 +2261,18 @@ document.addEventListener('keydown', event => {
           ${pay ? `<div class="muted" style="margin-top:6px">Оплата: ${esc(pay)}</div>` : ""}
           ${saved ? `<div class="muted" style="margin-top:2px">${esc(o.discount_reason || "Скидка")} ${o.discount_pct}%: −${fmt(saved)}</div>` : ""}
           <div class="total" style="margin:10px 0 0"><span class="muted">Сумма</span><b style="font-size:17px">${fmt(o.total)}</b></div>
-          <div class="delivery-track"><div class="muted">ID доставок</div><b>${esc(o.delivery_id || state.profile?.delivery_id || "—")}</b>${o.tracking_number ? `<div class="muted" style="margin-top:7px">Трек-номер: <b>${esc(o.tracking_number)}</b></div>` : ""}${o.delivery_note ? `<p class="body-copy">${esc(o.delivery_note)}</p>` : ""}</div>
+          <div class="delivery-track"><div class="muted">ID доставок</div><b>${esc(o.delivery_id || state.profile?.delivery_id || "-")}</b>${o.tracking_number ? `<div class="muted" style="margin-top:7px">Трек-номер: <b>${esc(o.tracking_number)}</b></div>` : ""}${o.delivery_note ? `<p class="body-copy">${esc(o.delivery_note)}</p>` : ""}</div>
           ${o.status === "new" ? `
             <div class="paybox">
               <div class="muted">Переведите <b style="color:var(--text)">${fmt(o.total)}</b> на карту:</div>
-              <div class="cardno">${esc(o.pay_card || "—")}</div>
+              <div class="cardno">${esc(o.pay_card || "-")}</div>
               <div class="row2">
                 <button class="btn secondary" data-copycard="${esc(o.pay_card || "")}">Копировать</button>
                 <button class="btn" data-receipt="${o.id}">Отправить чек</button>
               </div>
               ${o.reject_reason ? `<div class="reject">Прошлый чек отклонён: ${esc(o.reject_reason)}</div>` : ""}
             </div>` : ""}
-          ${o.status === "review" ? `<div class="paybox muted">Чек отправлен ${date(o.receipt_at)} — проверяем оплату. Обычно это занимает до нескольких часов.</div>` : ""}
+          ${o.status === "review" ? `<div class="paybox muted">Чек отправлен ${date(o.receipt_at)} - проверяем оплату. Обычно это занимает до нескольких часов.</div>` : ""}
         </div>`;
     }
 
@@ -2331,7 +2329,7 @@ document.addEventListener('keydown', event => {
       });
     }
 
-    // Короткое видео (до 60 с и 50 МБ) уходит напрямую в хранилище, фото — сжатым снимком.
+    // Короткое видео (до 60 с и 50 МБ) уходит напрямую в хранилище, фото - сжатым снимком.
     const REQUEST_VIDEO_TYPES = { "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm" };
     const videoMime = (f) => f.type || (/\.mov$/i.test(f.name) ? "video/quicktime" : /\.mp4$/i.test(f.name) ? "video/mp4" : /\.webm$/i.test(f.name) ? "video/webm" : "");
     function videoDuration(url) {
@@ -2365,7 +2363,7 @@ document.addEventListener('keydown', event => {
         const mime = videoMime(file);
         if (mime.startsWith("video/")) {
           if (!REQUEST_VIDEO_TYPES[mime]) throw new Error("Подойдёт видео MP4, MOV или WebM");
-          if (file.size > 50 * 1024 * 1024) throw new Error("Видео больше 50 МБ. Снимите короче — до 60 секунд");
+          if (file.size > 50 * 1024 * 1024) throw new Error("Видео больше 50 МБ. Снимите короче - до 60 секунд");
           const url = URL.createObjectURL(file);
           if (await videoDuration(url) > 61) { URL.revokeObjectURL(url); throw new Error("Видео длиннее минуты. Нужен ролик до 60 секунд"); }
           resetPhotoPick();
@@ -2458,7 +2456,7 @@ document.addEventListener('keydown', event => {
       $("meName").textContent = name;
       $("meUser").textContent = u?.username ? "@" + u.username : (inTelegram ? "" : "Откройте магазин через Telegram");
       $("avatar").innerHTML = u?.photo_url ? `<img src="${esc(u.photo_url)}" alt="">` : esc(name[0] || "?");
-      $("deliveryId").textContent=p.delivery_id || "—";
+      $("deliveryId").textContent=p.delivery_id || "-";
       $("statOrders").textContent = (state.orders || []).length;
       $("statWish").textContent = (state.wish || []).length;
       $("statDiscount").textContent = state.promo?.current ? `−${state.promo.current.pct}%` : "0%";
@@ -2467,7 +2465,7 @@ document.addEventListener('keydown', event => {
       if (P) {
         const c = P.current;
         $("dcPct").textContent = c ? `−${c.pct}%` : "0%";
-        $("dcReason").textContent = c ? c.reason : "Пригласите друга — получите купон";
+        $("dcReason").textContent = c ? c.reason : "Пригласите друга - получите купон";
         $("dcNote").textContent = c && !c.coupon_id && P.welcome.active
           ? `На все заказы до ${dateFull(P.welcome.until)}`
           : c?.coupon_id ? "Сработает на следующем заказе" : "";
@@ -2555,13 +2553,13 @@ document.addEventListener('keydown', event => {
           </div>`);
         openInfo("Мои скидки и купоны", `
           <div class="section">
-            ${rows.join("") || `<div class="muted">Сейчас скидок нет. Пригласите друга — получите купон −${R.inviterPct}%.</div>`}
+            ${rows.join("") || `<div class="muted">Сейчас скидок нет. Пригласите друга - получите купон −${R.inviterPct}%.</div>`}
           </div>
           <div class="section muted">
             Скидки не складываются: при оформлении автоматически применяется самая большая.
             Купон тратится на один заказ и возвращается, если заказ отменён.
           </div>
-          ${P.referred && !P.ref_rewarded ? `<div class="section muted">Вы пришли по приглашению: оплатите заказ от ${fmt(R.minQualifyingOrder)} — и получите купон −${R.inviteeNextPct}% на следующий.</div>` : ""}`,
+          ${P.referred && !P.ref_rewarded ? `<div class="section muted">Вы пришли по приглашению: оплатите заказ от ${fmt(R.minQualifyingOrder)} - и получите купон −${R.inviteeNextPct}% на следующий.</div>` : ""}`,
           `<button class="btn" data-sheet-act="toInvite">Пригласить друга</button>`);
       },
 
@@ -2573,9 +2571,9 @@ document.addEventListener('keydown', event => {
         openInfo("Пригласить друга", `
           <div class="invite-hero">
             <h2>Купон −${R.inviterPct}% за каждого друга</h2>
-            <p>Когда друг по вашей ссылке оплатит заказ от ${fmt(R.minQualifyingOrder)}, вы получите купон −${R.inviterPct}% на следующий заказ, а друг — купон −${R.inviteeNextPct}%.</p>
+            <p>Когда друг по вашей ссылке оплатит заказ от ${fmt(R.minQualifyingOrder)}, вы получите купон −${R.inviterPct}% на следующий заказ, а друг - купон −${R.inviteeNextPct}%.</p>
           </div>
-          <div class="section"><h3>Ваша ссылка приглашения</h3>${L.ref_link?`<div class="linkbox">${esc(L.ref_link)}</div>`:''}<div class="muted">Приглашено друзей: ${L.invited}. Скидки не складываются — применяется наибольшая.</div></div>`,
+          <div class="section"><h3>Ваша ссылка приглашения</h3>${L.ref_link?`<div class="linkbox">${esc(L.ref_link)}</div>`:''}<div class="muted">Приглашено друзей: ${L.invited}. Скидки не складываются - применяется наибольшая.</div></div>`,
           L.ref_link ? `<div class="btn-row" style="width:100%"><button class="btn secondary" data-sheet-act="copyLink">Копировать ссылку</button><button class="btn" data-sheet-act="share">Поделиться</button></div>` : "");
       },
 
@@ -2586,7 +2584,7 @@ document.addEventListener('keydown', event => {
           </div>
           <div class="section muted">
             После оформления заказа реквизиты появятся в «Заказах» и в основном боте. Переведите сумму и загрузите чек.
-            Отмена с возвратом денег — до выкупа товара в Китае.
+            Отмена с возвратом денег - до выкупа товара в Китае.
           </div>`);
       },
     };
@@ -2609,7 +2607,7 @@ document.addEventListener('keydown', event => {
       copyLink() { copyText(state.promo?.ref_link || ""); },
       share() {
         const L = state.promo;
-        const text = `Заказываю в RAMP — новым покупателям скидка ${L.rules.welcomePct}% на все заказы`;
+        const text = `Заказываю в RAMP - новым покупателям скидка ${L.rules.welcomePct}% на все заказы`;
         const url = `https://t.me/share/url?url=${encodeURIComponent(L.ref_link)}&text=${encodeURIComponent(text)}`;
         if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank");
       },
@@ -2660,7 +2658,7 @@ document.addEventListener('keydown', event => {
         .sort((a, b) => Number(state.ranking?.[b.id]?.sold || 0) - Number(state.ranking?.[a.id]?.sold || 0))
         .slice(0, 4);
       if (!picks.length) { reco.hidden = true; return; }
-      $("photoRecoTitle").textContent = hitCat ? `Пока ищем — посмотрите «${hitCat}»` : "Пока ищем — посмотрите похожее";      rail.innerHTML = picks.map(p =>
+      $("photoRecoTitle").textContent = hitCat ? `Пока ищем - посмотрите «${hitCat}»` : "Пока ищем - посмотрите похожее";      rail.innerHTML = picks.map(p =>
         `<button class="pr-item" type="button" data-reco-open="${p.id}">${imgTag(p.photo)}<b>${esc(p.name)}</b><small>${esc(fmt(p.price))}</small></button>`).join("");
       reco.hidden = false;
       requestAnimationFrame(() => reco.scrollIntoView({ behavior: "smooth", block: "nearest" }));
@@ -2706,12 +2704,12 @@ document.addEventListener('keydown', event => {
       if (!kind) { g.classList.remove("show"); return; }
       if(!$("photoOverlay").hidden)closePhotoSearch();
       const t = {
-        subscription:["Подпишитесь на наш канал","Чтобы зарегистрироваться в RAMP, подпишитесь на @ramp_uz. После вступления нажмите «Проверить подписку». Затем подтвердите собственный номер Узбекистана (+998).","Проверить подписку","В канале — новости, поступления и обновления магазина"],
+        subscription:["Подпишитесь на наш канал","Чтобы зарегистрироваться в RAMP, подпишитесь на @ramp_uz. После вступления нажмите «Проверить подписку». Затем подтвердите собственный номер Узбекистана (+998).","Проверить подписку","В канале - новости, поступления и обновления магазина"],
         phone: ["Подтвердите номер Узбекистана",
           "Чтобы пользоваться магазином, оформлять заказы и получать уведомления о доставке, поделитесь собственным номером Telegram в формате +998 и 9 цифр. Номера других стран не подходят.",
           "📱 Поделиться номером", "Номер видят только администраторы магазина"],
         outside: ["Откройте RAMP в Telegram", "Магазин работает внутри Telegram. Откройте бота и нажмите «Открыть RAMP».", "Открыть @ramp_uzbot", ""],
-        error: ["Не удалось войти", message || "Попробуйте закрыть и снова открыть магазин из бота.", "Попробовать снова", "Если не помогает — напишите @ramphelper"],
+        error: ["Не удалось войти", message || "Попробуйте закрыть и снова открыть магазин из бота.", "Попробовать снова", "Если не помогает - напишите @ramphelper"],
       }[kind];
       $("gateTitle").textContent = t[0]; $("gateText").textContent = t[1];
       $("gateBtn").textContent = t[2]; $("gateBtn").style.display = t[2] ? "" : "none";
@@ -2756,7 +2754,7 @@ document.addEventListener('keydown', event => {
         const summary=`<div class="review-summary"><div><div class="rating-number">${Number(stats.rating || 0).toFixed(1)}</div><div class="rating-stars">${stats.count?RampContent.stars(Math.round(stats.rating)):'☆☆☆☆☆'}</div><div class="muted">${stats.count || 0} отзывов</div></div><div class="rating-bars">${[5,4,3,2,1].map(n=>`<div class="rating-line"><span>${n}</span><i><em style="width:${stats.count?Math.min(100,(dist[n] || 0)/stats.count*100):0}%"></em></i><b>${Number(dist[n] || 0)}</b></div>`).join('')}</div></div>`;
         const chip=(key,value,label,on)=>`<button class="chip ${on?'active':''}" data-review-filter="${key}" data-filter-value="${value}" aria-pressed="${on}">${label}</button>`;
         const controls=`<div class="review-controls"><div class="chips" aria-label="Фильтр по оценке">${chip('rating','','Все оценки',!f.rating)}${[5,4,3,2,1].map(n=>chip('rating',n,n+' ★',Number(f.rating)===n)).join('')}</div><div class="chips" aria-label="Фильтр по вложениям">${[['all','Все отзывы'],['photo','С фото'],['video','С видео']].map(([v,l])=>chip('media_filter',v,l,f.media_filter===v)).join('')}</div><label for="reviewSourceFilter">Источник отзывов</label><select id="reviewSourceFilter">${Object.entries(sourceLabels).map(([v,l])=>`<option value="${v}" ${f.source_filter===v?'selected':''}>${l}</option>`).join('')}</select></div>`;
-        const empty=`<div class="review-empty"><div class="empty-icon">☆</div><h3>${stats.count?'Нет отзывов с такими фильтрами':'Отзывов пока нет'}</h3><p class="muted">${stats.count?'Измените оценку, источник или тип вложений.':'Поделитесь впечатлениями о покупке — ваш отзыв может стать первым.'}</p></div>`;
+        const empty=`<div class="review-empty"><div class="empty-icon">☆</div><h3>${stats.count?'Нет отзывов с такими фильтрами':'Отзывов пока нет'}</h3><p class="muted">${stats.count?'Измените оценку, источник или тип вложений.':'Поделитесь впечатлениями о покупке - ваш отзыв может стать первым.'}</p></div>`;
         closeSheets();openInfo(product?'Отзывы: '+product.name:'Отзывы покупателей',`<div class="section">${summary}<div class="muted" style="margin-bottom:14px">${esc(sourceLabels[f.source_filter])}. Отзывы с других площадок отмечены источником.</div><button class="btn" data-write-review="${productId || ''}">${d.mine?'Мой отзыв':'Написать отзыв'}</button>${controls}<div id="reviewFeedRows">${state.reviewFeed.rows.map(RampContent.review).join('') || empty}</div>${d.has_more?'<button class="btn secondary" data-more-reviews>Показать ещё</button>':''}${product?`<button class="btn secondary" data-return-product="${productId}" style="margin-top:12px">Вернуться к товару</button>`:''}</div>`);
       }catch(e){toast(e.message);}
     }
@@ -2778,7 +2776,7 @@ document.addEventListener('keydown', event => {
       try {
         const items=[];let offset=0,more=true;
         while(more){const d=await api('faq',{offset});if(!host.isConnected || !$("infoSheet").classList.contains('open'))return;items.push(...(d.faq || []));offset=items.length;more=Boolean(d.has_more && d.faq?.length);}
-        const render=()=>{const q=input.value.trim().toLowerCase(),rows=items.filter(f=>`${f.question} ${f.answer}`.toLowerCase().includes(q));host.innerHTML=rows.map(f=>`<details class="faq-item" data-faq-id="${f.id}"><summary>${esc(f.question)}</summary>${f.answer?`<p class="body-copy">${esc(f.answer)}</p>`:''}<div data-faq-media></div></details>`).join('')||'<p class="muted" style="padding:16px 0">Ответ пока не найден. Напишите в поддержку — поможем.</p>';};
+        const render=()=>{const q=input.value.trim().toLowerCase(),rows=items.filter(f=>`${f.question} ${f.answer}`.toLowerCase().includes(q));host.innerHTML=rows.map(f=>`<details class="faq-item" data-faq-id="${f.id}"><summary>${esc(f.question)}</summary>${f.answer?`<p class="body-copy">${esc(f.answer)}</p>`:''}<div data-faq-media></div></details>`).join('')||'<p class="muted" style="padding:16px 0">Ответ пока не найден. Напишите в поддержку - поможем.</p>';};
         render();input.addEventListener('input',render);
         host.addEventListener('toggle',e=>{const row=e.target.closest('.faq-item');if(!row)return;const media=row.querySelector('[data-faq-media]');if(row.open && !media.dataset.loaded){const item=items.find(f=>String(f.id)===row.dataset.faqId);media.innerHTML=RampContent.media(item?.media || []);media.dataset.loaded='true';}if(!row.open)row.querySelectorAll('video').forEach(v=>v.pause());},true);
       } catch(e) {if(host.isConnected)host.innerHTML=`<p class="body-copy">${esc(e.message)}</p><button class="btn secondary" data-retry-support>Попробовать снова</button>`;}
@@ -2799,7 +2797,7 @@ document.addEventListener('keydown', event => {
       try {
         const {mine}=await api('reviews',{product_id:productId});
         state.reviewDraft={id:mine?.id,productId,rating:mine?.rating || 5};
-        closeSheets();openInfo(productId?'Отзыв о товаре':'Отзыв о магазине',`<div class="section"><div class="muted">Публикуем после проверки. Имя и отзыв будут видны покупателям; номер телефона — нет.</div>${mine ? `<p class="muted" style="margin-top:8px">Ваш отзыв: ${({pending:'на проверке',approved:'опубликован',rejected:'не опубликован'})[mine.status]}${mine.moderation_note ? ' · '+esc(mine.moderation_note):''}. После изменения отправится на проверку снова.</p>`:''}<label>Ваша оценка</label><div class="review-rating" id="reviewStars">${[1,2,3,4,5].map(n=>`<button data-review-rating="${n}" class="${n<=(mine?.rating || 5)?'on':''}" aria-label="${n} из 5">★</button>`).join('')}</div><label for="reviewBody">Ваш отзыв</label><textarea id="reviewBody" maxlength="3000" placeholder="Что понравилось? Поделитесь впечатлениями.">${esc(mine?.body || '')}</textarea>${RampContent.keep(mine?.media)}${RampContent.picker('reviewFiles')}</div>`,`<button class="btn" data-submit-review>Отправить на проверку</button>`);
+        closeSheets();openInfo(productId?'Отзыв о товаре':'Отзыв о магазине',`<div class="section"><div class="muted">Публикуем после проверки. Имя и отзыв будут видны покупателям; номер телефона - нет.</div>${mine ? `<p class="muted" style="margin-top:8px">Ваш отзыв: ${({pending:'на проверке',approved:'опубликован',rejected:'не опубликован'})[mine.status]}${mine.moderation_note ? ' · '+esc(mine.moderation_note):''}. После изменения отправится на проверку снова.</p>`:''}<label>Ваша оценка</label><div class="review-rating" id="reviewStars">${[1,2,3,4,5].map(n=>`<button data-review-rating="${n}" class="${n<=(mine?.rating || 5)?'on':''}" aria-label="${n} из 5">★</button>`).join('')}</div><label for="reviewBody">Ваш отзыв</label><textarea id="reviewBody" maxlength="3000" placeholder="Что понравилось? Поделитесь впечатлениями.">${esc(mine?.body || '')}</textarea>${RampContent.keep(mine?.media)}${RampContent.picker('reviewFiles')}</div>`,`<button class="btn" data-submit-review>Отправить на проверку</button>`);
       }catch(e){toast(e.message);}
     }
     async function submitReview(btn) {
@@ -3014,7 +3012,7 @@ document.addEventListener('keydown', event => {
           ${imgTag(p.photo)}
           <div><b>${esc(p.name)}</b><small>${esc(p.category || "RAMP")} · ${p.in_stock ? "в наличии" : "нет в наличии"}</small></div>
           <span class="sr-price">${esc(fmt(p.price))}</span>
-        </button>`).join("") || `<div class="search-empty">По запросу «${esc(query)}» ничего нет.<br>Попробуйте фото-поиск — подберём товар вручную.</div>`;
+        </button>`).join("") || `<div class="search-empty">По запросу «${esc(query)}» ничего нет.<br>Попробуйте фото-поиск - подберём товар вручную.</div>`;
       $("searchAll").hidden = !rows.length;
     }
     function applySearchToCatalog(q) {
@@ -3124,7 +3122,7 @@ document.addEventListener('keydown', event => {
     photoHead.addEventListener('pointermove',e=>{if(!photoDrag || e.pointerId!==photoDrag.id)return;const dy=e.clientY-photoDrag.y;if(dy>0 && dy>Math.abs(e.clientX-photoDrag.x)){photoDrag.dy=dy;$("photoDialog").style.transform=`translateY(${Math.min(dy,300)}px)`;}});
     const finishPhotoDrag=e=>{if(!photoDrag || e.pointerId!==photoDrag.id)return;const dy=photoDrag.dy;photoDrag=null;$("photoDialog").style.transform='';if(e.type==='pointerup' && dy>85)closePhotoSearch();};
     photoHead.addEventListener('pointerup',finishPhotoDrag);photoHead.addEventListener('pointercancel',finishPhotoDrag);
-    $("shopLocation").addEventListener('click',()=>{closeSheets();openInfo('Доставка RAMP','<div class="section"><h3>Ташкент</h3><p class="body-copy">Доставляем курьером на ваш адрес. Обычный ориентир — 6–8 дней. Для отдельных товаров — 21–24 дня; срок указан в карточке.</p><h3 style="margin-top:20px">Другие города</h3><p class="body-copy">Возможность, стоимость и сроки доставки в регионы уточняйте у @ramphelper.</p><button class="btn" data-contact-support style="margin-top:16px">Уточнить доставку</button><button class="btn secondary" data-channel-link style="margin-top:10px">Канал RAMP ↗</button></div>');});
+    $("shopLocation").addEventListener('click',()=>{closeSheets();openInfo('Доставка RAMP','<div class="section"><h3>Ташкент</h3><p class="body-copy">Доставляем курьером на ваш адрес. Обычный ориентир - 6–8 дней. Для отдельных товаров - 21–24 дня; срок указан в карточке.</p><h3 style="margin-top:20px">Другие города</h3><p class="body-copy">Возможность, стоимость и сроки доставки в регионы уточняйте у @ramphelper.</p><button class="btn" data-contact-support style="margin-top:16px">Уточнить доставку</button><button class="btn secondary" data-channel-link style="margin-top:10px">Канал RAMP ↗</button></div>');});
     $("photoInput").addEventListener("change", onPhotoPicked);
     $("preview").addEventListener("click", () => $("photoInput").click());
     $("photoReplace").addEventListener("click", () => $("photoInput").click());
