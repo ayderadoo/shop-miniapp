@@ -235,7 +235,7 @@ export async function pddParseShots(images: { mime: string; data: string; bytes?
   const geminiKey = await pddGeminiKey();
   const vision = await readShots(images, geminiKey, pddModels(settings, "vision"), fetch, log);
   if (!vision) throw new PddError("Не удалось прочитать скриншоты. Проверьте, что видны название и цена, и пришлите ещё раз.");
-  const item = shotToItem(vision);
+  const item = shotToItem(vision) as { raw: any; ai: any };
   let goodsId: string | null = null;
   const ref = findPddRefs(captions.join(" "))[0];
   if (ref) {
