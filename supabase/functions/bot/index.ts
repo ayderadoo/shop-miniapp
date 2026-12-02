@@ -15,6 +15,16 @@ import {
   takePddShots, type PddImportRow,
 } from "../_shared/pdd-store.ts";
 
+declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void } | undefined;
+
+function isPddAdminUpdate(update: any) {
+  if (update?.callback_query?.data?.startsWith("pdd:")) return true;
+  const msg = update?.message;
+  if (!msg) return false;
+  if (msg.photo?.length || /^image\//.test(msg.document?.mime_type || "")) return true;
+  return findPddRefs(msg.text || "").some(r => !!r.url);
+}
+
 const adminButtons = {
   inline_keyboard: [
     [{ text: "⚙️ Админ-панель", style: "primary", web_app: { url: ADMIN_URL } }],
@@ -337,8 +347,7 @@ async function adminMessage(msg: any, single: boolean) {
   const photoId = msg.photo?.at(-1)?.file_id || (/^image\//.test(msg.document?.mime_type || "") ? msg.document.file_id : null);
   if (photoId) return adminPddShots(msg, photoId);
 
-  const refs = findPddRefs(text);
-  const ref = refs.find(r => r.url) || (refs.length && /^\d{9,15}$/.test(text.trim()) ? refs[0] : null);
+  const ref = findPddRefs(text).find(r => r.url);
   if (ref) return adminImportLink(msg, chatId, fromId, text, ref);
 
   if (/^\/(pdd|rate|usd|markup|cargo|round)(?:@\w+)?(?:\s|$)/i.test(text)) {
@@ -469,14 +478,28 @@ export async function handler(req: Request) {
   if (claim.error) return new Response("retry",{status:503});
   if (claim.data === "done") return new Response("ok");
   if (claim.data === "busy") return new Response("retry",{status:503});
+  const acknowledge = async () => {
+    const result = await sb.from("bot_updates").update({processed:true}).eq("bot_kind",bot).eq("update_id",update.update_id);
+    if (result.error) throw new Error("update acknowledgement failed");
+  };
+  const unclaim = () => sb.from("bot_updates").update({claimed_at:"2000-01-01T00:00:00Z"}).eq("bot_kind",bot).eq("update_id",update.update_id);
+  // Импорт PDD ждёт Gemini/TMAPI/Telegram-файлы дольше, чем Telegram готов ждать вебхук.
+  // Отвечаем 200 сразу, работу делаем в фоне; повторные апдейты защищены ramp_claim_update.
+  if (bot === "admin" && isPddAdminUpdate(update) && typeof EdgeRuntime !== "undefined") {
+    const work = route(update, bot).then(acknowledge).catch(async (e) => {
+      console.error("pdd update failed", update.update_id, e);
+      await unclaim();
+    });
+    EdgeRuntime.waitUntil(work);
+    return new Response("ok");
+  }
   try {
     await route(update,bot);
-    const result=await sb.from("bot_updates").update({processed:true}).eq("bot_kind",bot).eq("update_id",update.update_id);
-    if (result.error) throw new Error("update acknowledgement failed");
+    await acknowledge();
     return new Response("ok");
   } catch {
     console.error("bot update failed",bot,update.update_id);
-    await sb.from("bot_updates").update({claimed_at:"2000-01-01T00:00:00Z"}).eq("bot_kind",bot).eq("update_id",update.update_id);
+    await unclaim();
     return new Response("retry",{status:500});
   }
 }
