@@ -8,6 +8,12 @@ import {
   SUPPORT_USERNAME, tg, tokenOf, webhookSecret, isUzbekPhone,
 } from "../_shared/common.ts";
 import { channelStatus, hasSubscription, subscriptionKeyboard, subscriptionText, verifySubscription } from "../_shared/subscription.ts";
+import { PddError, bytesToBase64, findPddRefs, pddUrl, renderPreview, type PddCard } from "../_shared/pdd.ts";
+import {
+  addPddShot, getPddImport, linkPddPreview, pddCreateDraft, pddHide, pddParseShots,
+  pddParseUrl, pddPublish, pddRecalc, pddRestore, pddSettingsText, savePddSettings,
+  takePddShots, type PddImportRow,
+} from "../_shared/pdd-store.ts";
 
 const adminButtons = {
   inline_keyboard: [
@@ -143,6 +149,23 @@ async function adminReply(msg: any) {
     .eq("chat_id", chatId).eq("message_id", msg.reply_to_message.message_id).maybeSingle();
   if (!link) return say("Не нашёл заказ или заявку для этого сообщения.");
 
+  if (link.kind === "pdd") {
+    const row = await getPddImport(Number(link.ref_id));
+    if (!row) return say("Черновик PDD не найден.");
+    const m = String(msg.text ?? "").match(/^\s*(?:вес\s*)?(\d+(?:[.,]\d+)?)\s*(кг|г)?\s*$/i);
+    if (!m) return say("Чтобы изменить вес, ответьте на карточку числом: «вес 1.2».");
+    let kg = Number(m[1].replace(",", "."));
+    if (m[2]?.toLowerCase() === "г") kg /= 1000;
+    if (!(kg > 0 && kg < 500)) return say("Вес должен быть от 0,05 до 500 кг.");
+    const res = await pddRecalc(row, kg, msg.from?.id);
+    await tg("editMessageText", {
+      chat_id: chatId, message_id: msg.reply_to_message.message_id,
+      text: pddPreview(res.card, res.import), parse_mode: "HTML",
+      link_preview_options: { is_disabled: true }, reply_markup: pddKeyboard(res.import.id, res.import.status),
+    }, "admin");
+    return say(`✅ Вес ${kg} кг — цены пересчитаны.`);
+  }
+
   if (link.kind === "photo") {
     const pr = await answerPhotoRequest(link.ref_id, msg.text ?? msg.caption ?? "Ответ ниже 👇");
     if (!pr) return say("Заявка не найдена.");
@@ -157,78 +180,141 @@ async function adminReply(msg: any) {
   return say(r.ok ? `✅ Отправлено клиенту по заказу №${order.id}` : `❌ Не отправлено: ${r.description}`);
 }
 
-/* ===================== Импорт товара по ссылке (админ) ===================== */
+/* ===================== Импорт товара (админ) ===================== */
 
-const PDD_LINK = /https?:\/\/(?:mobile\.yangkeduo\.com|p\.pinduoduo\.com|www\.yangkeduo\.com|yangkeduo\.com)\/[^\s]+/i;
-const LINK_RATE_CNY = 1800, LINK_RATE_USD = 12700, LINK_SHIP_USD = 9, LINK_MARGIN = 30;
-
-function linkPrice(cny: number, weight: number) {
-  const goods = cny * LINK_RATE_CNY;
-  const ship = LINK_SHIP_USD * LINK_RATE_USD * weight;
-  return Math.round((goods * (1 + LINK_MARGIN / 100) + ship) / 1000) * 1000;
+function pddKeyboard(id: number, status: string) {
+  if (status === "deleted") {
+    return { inline_keyboard: [[{ text: "♻️ Вернуть черновик", callback_data: `pdd:re:${id}` }]] };
+  }
+  const rows: any[][] = [];
+  if (status === "published") rows.push([{ text: "🔄 Пересчитать", callback_data: `pdd:re:${id}` }]);
+  else rows.push([
+    { text: "✅ Опубликовать", callback_data: `pdd:pub:${id}` },
+    { text: "🔄 Пересчитать", callback_data: `pdd:re:${id}` },
+  ]);
+  rows.push([
+    { text: "⚖️ Изменить вес", callback_data: `pdd:w:${id}` },
+    { text: "🗑 Скрыть", callback_data: `pdd:hide:${id}` },
+  ]);
+  return { inline_keyboard: rows };
 }
 
-async function parseLink(url: string) {
-  const res = await fetch("https://r.jina.ai/" + url, { headers: { Accept: "text/plain" } });
-  if (!res.ok) throw new Error("link fetch failed");
-  const text = await res.text();
-  if (/安全验证|verify you are human|captcha/i.test(text.slice(0, 3000))) throw new Error("captcha");
-  const title = (((/^Title:\s*(.+)$/m.exec(text) ?? [])[1]) || (/\n#\s+(.+)/.exec(text) ?? [])[1] || "")
-    .replace(/\s*[-–—|｜].*$/, "").trim();
-  const prices = [...text.matchAll(/[¥￥]\s*([0-9]+(?:[.,][0-9]+)?)/g)]
-    .map(m => Number(m[1].replace(",", "."))).filter(n => n > 0 && n < 100000);
-  const images = [...text.matchAll(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/g)]
-    .map(m => m[1]).filter(u => /\.(jpe?g|png|webp)(\?|$)/i.test(u));
-  return { title, cny: prices.length ? Math.min(...prices) : 0, images: [...new Set(images)].slice(0, 8) };
+function pddPreview(card: PddCard, row: PddImportRow) {
+  let text = renderPreview(card, row.id);
+  if (row.status === "published") text += "\n\n✅ <b>Опубликован в каталоге.</b>";
+  if (row.status === "deleted") text += "\n\n🗑 <b>Скрыт из каталога.</b>";
+  return text;
 }
 
-async function adminImportLink(msg: any, chatId: number, fromId: number, text: string, link: string) {
+async function sendPddPreview(chatId: number, row: PddImportRow, card: PddCard, prefix?: string) {
+  const sent = await tg("sendMessage", {
+    chat_id: chatId,
+    parse_mode: "HTML",
+    text: (prefix ? prefix + "\n\n" : "") + pddPreview(card, row),
+    link_preview_options: { is_disabled: true },
+    reply_markup: pddKeyboard(row.id, row.status),
+  }, "admin");
+  if (sent?.result?.message_id) await linkPddPreview(chatId, sent.result.message_id, row.id);
+  return sent;
+}
+
+async function adminImportLink(msg: any, chatId: number, fromId: number, text: string, ref: { goodsId?: string; url?: string }) {
   const say = (t: string, markup?: unknown) => tg("sendMessage", { chat_id: chatId, text: t, parse_mode: "HTML", ...(markup ? { reply_markup: markup } : {}) }, "admin");
-  const nums = text.replace(link, " ").match(/\d+(?:[.,]\d+)?/g) ?? [];
-  let cny = nums[0] ? Number(nums[0].replace(",", ".")) : 0;
-  const weight = nums[1] ? Number(nums[1].replace(",", ".")) : 1.2;
-  await say("Разбираю ссылку…");
-
-  let title = "", images: string[] = [], failed = false;
+  const wait = await say("⏳ Разбираю ссылку…");
   try {
-    const parsed = await parseLink(link);
-    title = parsed.title;
-    images = parsed.images;
-    if (!cny) cny = parsed.cny;
-  } catch { failed = true; }
+    const parsed = await pddParseUrl(ref.url || pddUrl(ref.goodsId!));
+    const draft = await pddCreateDraft(fromId, parsed);
+    if (wait?.result?.message_id) await tg("deleteMessage", { chat_id: chatId, message_id: wait.result.message_id }, "admin");
+    if (draft.existing) {
+      return sendPddPreview(chatId, draft.import, draft.card, "Этот товар уже импортирован. Открываю существующий черновик:");
+    }
+    return sendPddPreview(chatId, draft.import, draft.card);
+  } catch (e) {
+    if (wait?.result?.message_id) await tg("deleteMessage", { chat_id: chatId, message_id: wait.result.message_id }, "admin");
+    console.error("pdd link", e);
+    return say(e instanceof PddError ? `❌ ${e.message}` : "❌ Не получилось разобрать ссылку. Пришлите скриншоты товара.", adminButtons);
+  }
+}
 
-  if (!cny) {
-    return say(
-      `Не получилось ${failed ? "открыть страницу" : "найти цену"}.\n\n` +
-      `Пришли так: ссылка и цена в юанях (можно ещё вес):\n<code>${esc(link)} 69 1.2</code>`,
-      adminButtons,
-    );
-  }
-  if (!title) {
-    const fallback = text.replace(link, " ").replace(/\d+(?:[.,]\d+)?/g, " ").replace(/\s+/g, " ").trim();
-    title = fallback.slice(0, 120) || "Товар Pinduoduo";
-  }
+async function downloadPddShot(fileId: string) {
+  const info = await tg("getFile", { file_id: fileId }, "admin");
+  const path = info?.result?.file_path;
+  if (!path) throw new PddError("Не смог скачать скриншот из Telegram. Пришлите ещё раз.");
+  const token = await tokenOf("admin");
+  const res = await fetch(`https://api.telegram.org/file/bot${token}/${path}`, { signal: AbortSignal.timeout(20000) });
+  if (!res.ok) throw new PddError("Не смог скачать скриншот из Telegram. Пришлите ещё раз.");
+  const mime = /\.png$/i.test(path) ? "image/png" : /\.webp$/i.test(path) ? "image/webp" : "image/jpeg";
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  return { mime, bytes, data: bytesToBase64(bytes) };
+}
 
-  const price = linkPrice(cny, weight);
-  const data = {
-    name: title.slice(0, 200), category: "Новинки", price, description: "Товар из Pinduoduo.",
-    active: true, in_stock: true, delivery_min_days: 6, delivery_max_days: 8,
-    photo: images[0] ?? null, photos: images,
-  };
-  const saved = await sb.rpc("ramp_save_catalog_product", { p_uid: fromId, p_id: null, p_data: data });
-  if (saved.error) {
-    return say(`Не удалось сохранить товар: ${esc(saved.error.message)}`, adminButtons);
+async function adminPddShots(msg: any, fileId: string) {
+  const chatId = msg.chat.id;
+  const fromId = msg.from?.id;
+  if (!fromId) return;
+  await addPddShot(chatId, msg.message_id, fileId, msg.caption || "");
+  // Альбом приходит отдельными сообщениями: ждём остальные, обрабатывает последнее.
+  await new Promise(r => setTimeout(r, 3500));
+  const shots = await takePddShots(chatId, msg.message_id);
+  if (!shots?.length) return;
+  const used = shots.slice(-6);
+  const wait = await tg("sendMessage", { chat_id: chatId, text: `⏳ Читаю скриншоты (${used.length})…` }, "admin");
+  try {
+    const images = await Promise.all(used.map(s => downloadPddShot(s.file_id)));
+    const parsed = await pddParseShots(images, used.map(s => s.caption));
+    const draft = await pddCreateDraft(fromId, parsed);
+    if (wait?.result?.message_id) await tg("deleteMessage", { chat_id: chatId, message_id: wait.result.message_id }, "admin");
+    if (draft.existing) {
+      return sendPddPreview(chatId, draft.import, draft.card, "Этот товар уже импортирован. Открываю существующий черновик:");
+    }
+    return sendPddPreview(chatId, draft.import, draft.card);
+  } catch (e) {
+    if (wait?.result?.message_id) await tg("deleteMessage", { chat_id: chatId, message_id: wait.result.message_id }, "admin");
+    console.error("pdd shots", e);
+    return tg("sendMessage", {
+      chat_id: chatId,
+      text: e instanceof PddError ? `❌ ${e.message}` : "❌ Не получилось прочитать скриншоты. Пришлите главный экран и окно выбора варианта.",
+    }, "admin");
   }
-  const p = saved.data;
-  await say(
-    `✅ <b>${esc(p.name)}</b>\n` +
-    `${p.sku ? `Артикул: <code>${p.sku}</code>\n` : ""}` +
-    `Цена: <b>${fmt(p.price)}</b>\n\n` +
-    `💰 ¥${cny} + ${LINK_MARGIN}% + доставка $${LINK_SHIP_USD} × ${weight} кг\n` +
-    `📷 Фото: ${images.length ? images.length : "не найдены - добавь вручную"}\n\n` +
-    `Товар опубликован в каталоге. Если фото не открылось - замени в админке.`,
-    adminButtons,
-  );
+}
+
+async function adminPddCommand(chatId: number, text: string) {
+  const say = (t: string) => tg("sendMessage", { chat_id: chatId, text: t, parse_mode: "HTML", link_preview_options: { is_disabled: true } }, "admin");
+  const [cmdRaw, ...rest] = text.trim().split(/\s+/);
+  const cmd = cmdRaw.split("@")[0].toLowerCase();
+  const arg = rest.join(" ");
+  const num = (value: string) => Number(value.replace(/\s/g, "").replace(",", ".").replace("%", ""));
+  if (cmd === "/pdd") return say(await pddSettingsText());
+  if (cmd === "/rate" || cmd === "/usd") {
+    const key = cmd === "/rate" ? "rateCny" : "rateUsd";
+    if (/^auto|авто/i.test(arg)) {
+      await savePddSettings({ [key]: null } as any);
+      return say(await pddSettingsText());
+    }
+    const n = num(arg);
+    if (!(n > 0)) return say(`Пример: ${cmd} ${cmd === "/rate" ? "1800" : "12700"} или ${cmd} auto`);
+    await savePddSettings({ [key]: n } as any);
+    return say(await pddSettingsText());
+  }
+  if (cmd === "/markup") {
+    const n = num(arg);
+    if (!(n >= 0 && n <= 1000)) return say("Пример: /markup 30");
+    await savePddSettings({ markupPct: n });
+    return say(await pddSettingsText());
+  }
+  if (cmd === "/cargo") {
+    const n = num(arg.replace("$", ""));
+    if (!(n >= 0 && n <= 1000)) return say("Пример: /cargo 9 ($ за кг)");
+    await savePddSettings({ cargoUsdPerKg: n });
+    return say(await pddSettingsText());
+  }
+  if (cmd === "/round") {
+    const n = num(arg);
+    if (!(n >= 1 && n <= 1_000_000)) return say("Пример: /round 1000");
+    await savePddSettings({ roundTo: Math.round(n) });
+    return say(await pddSettingsText());
+  }
+  return say(await pddSettingsText());
 }
 
 async function adminMessage(msg: any, single: boolean) {
@@ -248,8 +334,16 @@ async function adminMessage(msg: any, single: boolean) {
   if (msg.contact) return tg("sendMessage", {chat_id:chatId,text:"Регистрация проходит только в основном боте @ramp_uzbot.",reply_markup:{remove_keyboard:true}},"admin");
   if (msg.reply_to_message) return adminReply(msg);
 
-  const importLink = text.match(PDD_LINK)?.[0]?.replace(/[),.;]+$/, "");
-  if (importLink) return adminImportLink(msg, chatId, fromId, text, importLink);
+  const photoId = msg.photo?.at(-1)?.file_id || (/^image\//.test(msg.document?.mime_type || "") ? msg.document.file_id : null);
+  if (photoId) return adminPddShots(msg, photoId);
+
+  const refs = findPddRefs(text);
+  const ref = refs.find(r => r.url) || (refs.length && /^\d{9,15}$/.test(text.trim()) ? refs[0] : null);
+  if (ref) return adminImportLink(msg, chatId, fromId, text, ref);
+
+  if (/^\/(pdd|rate|usd|markup|cargo|round)(?:@\w+)?(?:\s|$)/i.test(text)) {
+    return adminPddCommand(chatId, text);
+  }
 
   if (text.startsWith("/admin") || (!single && text.startsWith("/start"))) {
     await tg("sendMessage",{chat_id:chatId,text:"Управление магазином RAMP",reply_markup:{remove_keyboard:true}},"admin");
@@ -264,9 +358,53 @@ async function adminMessage(msg: any, single: boolean) {
   return null;
 }
 
+async function adminPddCallback(cb: any) {
+  const answer = (text: string) => tg("answerCallbackQuery", { callback_query_id: cb.id, text }, "admin");
+  const m = /^pdd:(pub|re|w|hide):(\d+)$/.exec(String(cb.data || ""));
+  if (!m) return answer("Неизвестная команда");
+  const row = await getPddImport(Number(m[2]));
+  if (!row) return answer("Черновик не найден");
+  if (!cb.message) return answer("Откройте карточку в чате");
+  const chatId = cb.message.chat.id, messageId = cb.message.message_id;
+  const edit = (r: PddImportRow, card: PddCard) => tg("editMessageText", {
+    chat_id: chatId, message_id: messageId, text: pddPreview(card, r), parse_mode: "HTML",
+    link_preview_options: { is_disabled: true }, reply_markup: pddKeyboard(r.id, r.status),
+  }, "admin");
+  try {
+    if (m[1] === "w") return answer("Ответьте на это сообщение числом: вес 1.2");
+    if (m[1] === "pub") {
+      if (row.status === "published") return answer("Уже опубликован");
+      const res = await pddPublish(row);
+      await edit(res.import, (res.import.card || row.card) as PddCard);
+      return answer("Опубликовано в каталоге");
+    }
+    if (m[1] === "hide") {
+      if (row.status === "deleted") return answer("Уже скрыт");
+      const res = await pddHide(row);
+      await edit(res.import, (res.import.card || row.card) as PddCard);
+      return answer("Скрыт из каталога");
+    }
+    if (m[1] === "re") {
+      if (row.status === "deleted") {
+        const res = await pddRestore(row);
+        await edit(res.import, (res.import.card || row.card) as PddCard);
+        return answer("Черновик возвращён");
+      }
+      const res = await pddRecalc(row, null, cb.from?.id);
+      await edit(res.import, res.card);
+      return answer("Пересчитано");
+    }
+  } catch (e) {
+    console.error("pdd callback", e);
+    return answer(e instanceof PddError ? e.message : "Не получилось, попробуйте ещё раз");
+  }
+  return answer("Готово");
+}
+
 async function adminCallback(cb: any) {
   const answer = (text: string) => tg("answerCallbackQuery", { callback_query_id: cb.id, text }, "admin");
   if (!cb.from?.id || !(await isAdmin(cb.from.id))) return answer("Нет доступа");
+  if (String(cb.data || "").startsWith("pdd:")) return adminPddCallback(cb);
 
   const rc = /^rc:(ok|no):(\d+)$/.exec(cb.data ?? "");
   if (rc) {
