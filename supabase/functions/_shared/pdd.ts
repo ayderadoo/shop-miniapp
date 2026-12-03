@@ -43,14 +43,17 @@ export function pddUrl(goodsId: string) {
 // Короткая ссылка ?ps= отвечает 307 на полную, где уже есть goods_id. Вход не нужен.
 export async function resolveGoodsId(url: string, f: typeof fetch = fetch): Promise<string> {
   let current = url;
-  for (let hop = 0; hop < 5; hop++) {
+  for (let hop = 0; hop < 4; hop++) {
+    let host = "";
+    try { host = new URL(current).hostname; } catch { throw new PddError("Неверная ссылка Pinduoduo."); }
+    if (!PDD_HOST.test(host)) throw new PddError("Ссылка должна вести на Pinduoduo.");
     const direct = goodsIdFromUrl(current);
     if (direct) return direct;
     let res: Response;
     try {
       res = await f(current, {
         redirect: "manual",
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(10000),
         headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36" },
       });
     } catch {
@@ -59,7 +62,9 @@ export async function resolveGoodsId(url: string, f: typeof fetch = fetch): Prom
     const location = res.headers.get("location");
     if (location) {
       await res.body?.cancel();
-      current = new URL(location, current).toString();
+      const next = new URL(location, current);
+      if (!PDD_HOST.test(next.hostname)) throw new PddError("Pinduoduo перенаправил ссылку на неожиданный сайт.");
+      current = next.toString();
       continue;
     }
     const body = await res.text();
@@ -78,9 +83,9 @@ export async function fetchTmapiItem(goodsId: string, apiKey: string, f: typeof 
   if (!apiKey) throw new PddError("TMAPI не настроен.");
   let res: Response;
   try {
-    res = await f(`http://api.tmapi.top/pdd/item_detail?item_id=${encodeURIComponent(goodsId)}`, {
+    res = await f(`https://api.tmapi.top/pdd/item_detail?item_id=${encodeURIComponent(goodsId)}`, {
       headers: { apikey: apiKey },
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(25000),
     });
   } catch {
     throw new PddError("TMAPI не ответил за 30 секунд. Попробуйте ещё раз.");
@@ -104,7 +109,7 @@ export async function fetchJinaItem(url: string, f: typeof fetch = fetch): Promi
   try {
     res = await f(`https://r.jina.ai/${url}`, {
       headers: { Accept: "text/plain", "User-Agent": "Mozilla/5.0" },
-      signal: AbortSignal.timeout(45000),
+      signal: AbortSignal.timeout(25000),
     });
   } catch {
     throw new PddError("Не удалось открыть страницу товара. Пришлите скриншоты — разберу их.");
@@ -206,7 +211,7 @@ export function aiInput(raw: any) {
   return {
     title: raw?.title,
     details: String(raw?.details || raw?.description || "").slice(0, 3500),
-    props: (raw?.product_props || []).map((p: any) => `${p.key}: ${(p.values || []).join(", ")}`).slice(0, 30),
+    props: (Array.isArray(raw?.product_props) ? raw.product_props : []).map((p: any) => `${p.key}: ${(Array.isArray(p.values) ? p.values : []).join(", ")}`).slice(0, 30),
     variant_dims: dims,
     variant_values: values,
     price_yuan: raw?.price_info ? [raw.price_info.min_onsale_group_price, raw.price_info.max_onsale_group_price] : raw?.price,
@@ -228,12 +233,13 @@ export async function aiCard(raw: any, apiKey: string, models = GEMINI_MODELS, f
         method: "POST",
         headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
         body,
-        signal: AbortSignal.timeout(20000),
+        signal: AbortSignal.timeout(12000),
       });
       const json: any = await res.json();
       const text = json?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("");
       if (!res.ok || !text) {
         log?.("gemini", model, res.status, JSON.stringify(json?.error || json).slice(0, 300));
+        if (res.status === 401 || res.status === 403) break;
         continue;
       }
       const card = JSON.parse(text);
@@ -318,18 +324,19 @@ export async function readShots(images: { mime: string; data: string }[], apiKey
     }],
     generationConfig: { responseMimeType: "application/json", responseSchema: SHOT_SCHEMA, temperature: 0.1 },
   });
-  for (const model of models) {
+  for (const model of models.slice(0, 2)) {
     try {
       const res = await f(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
         headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
         body,
-        signal: AbortSignal.timeout(35000),
+        signal: AbortSignal.timeout(25000),
       });
       const json: any = await res.json();
       const text = json?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("");
       if (!res.ok || !text) {
         log?.("vision", model, res.status, JSON.stringify(json?.error || json).slice(0, 300));
+        if (res.status === 401 || res.status === 403) break;
         continue;
       }
       const card = JSON.parse(text);
@@ -342,7 +349,7 @@ export async function readShots(images: { mime: string; data: string }[], apiKey
 }
 
 export function shotToItem(card: any) {
-  const variants = (card.variants || []).filter((v: any) => v?.name);
+  const variants = (Array.isArray(card?.variants) ? card.variants : []).filter((v: any) => v?.name);
   const raw = {
     source: "screenshot",
     title: card.title_cn || card.title,
@@ -357,22 +364,23 @@ export function shotToItem(card: any) {
       status: 1,
     })),
   };
-  const options = (card.options || []).filter((o: any) => o?.name && o.values?.length);
+  const options = (Array.isArray(card?.options) ? card.options : []).filter((o: any) => o?.name && Array.isArray(o.values) && o.values.length);
   const soldOut = variants.filter((v: any) => v.available === false && !(Number(v.yuan) > 0)).map((v: any) => v.name);
   const ai = {
     title: card.title,
     description: card.description,
     category: card.category,
-    specs: [...(card.specs || []), ...options.map((o: any) => ({ name: o.name, value: o.values.join(", ") }))],
+    specs: Array.isArray(card.specs) ? card.specs : [],
     dims: [{ cn: "Вариант", ru: card.variant_dim || "Вариант" }],
     values: [],
+    options: options.map((o: any) => ({ name: String(o.name || ""), values: Array.isArray(o.values) ? o.values.map(String) : [] })),
     material: card.material,
     dimensions: card.dimensions,
     capacity: card.capacity,
     package: card.package,
     care: card.care,
     weight_kg: card.weight_kg,
-    notes: [...(card.notes || []), ...(soldOut.length ? [`Нет в наличии: ${soldOut.join(", ")}`] : []), ...(card.missing ? [card.missing] : [])],
+    notes: [...(Array.isArray(card.notes) ? card.notes : []), ...(soldOut.length ? [`Нет в наличии: ${soldOut.join(", ")}`] : []), ...(card.missing ? [card.missing] : [])],
   };
   return { raw, ai };
 }
@@ -383,30 +391,36 @@ export type Sku = { values: string[]; yuan: number; stock: number; available: bo
 export function parseSkus(raw: any): { dims: string[]; skus: Sku[] } {
   const dims: string[] = [];
   const skus: Sku[] = [];
-  for (const s of raw?.skus || []) {
+  for (const s of Array.isArray(raw?.skus) ? raw.skus : []) {
     const parts = String(s.props_names || "").split(";").filter(Boolean).map((p: string) => {
       const i = p.indexOf(":");
       return i < 0 ? ["", p.trim()] : [p.slice(0, i).trim(), p.slice(i + 1).trim()];
     });
     parts.forEach(([k], i) => { if (!dims[i]) dims[i] = k; });
-    const yuan = Number(s.sale_price ?? s.group_price ?? s.origin_price);
+    const yuan = Number(s.sale_price || s.group_price || s.origin_price);
     if (!(yuan > 0)) continue;
     const stock = Number(s.stock ?? 0);
     skus.push({ values: parts.map(p => p[1]), yuan, stock, available: stock > 0 && Number(s.status ?? 1) === 1, img: s.sku_img });
   }
   if (!skus.length) {
-    const yuan = Number(raw?.price ?? raw?.price_info?.price);
-    if (yuan > 0) skus.push({ values: [], yuan, stock: Number(raw?.quantity ?? 0), available: raw?.is_item_onsale !== false });
+    const yuan = Number(raw?.price || raw?.price_info?.price);
+    const quantity = raw?.quantity == null ? null : Number(raw.quantity);
+    if (yuan > 0) skus.push({
+      values: [], yuan, stock: quantity ?? 0,
+      available: raw?.is_item_onsale !== false && (quantity == null || quantity > 0),
+    });
   }
   return { dims, skus };
 }
 
 function translationMap(ai: any) {
-  return new Map<string, string>((ai?.values || []).map((v: any) => [String(v.cn).trim(), String(v.ru).trim()]));
+  const rows = Array.isArray(ai?.values) ? ai.values : [];
+  return new Map<string, string>(rows.map((v: any) => [String(v?.cn ?? "").trim(), String(v?.ru ?? "").trim()]));
 }
 
 function dimTranslationMap(ai: any) {
-  return new Map<string, string>((ai?.dims || []).map((v: any) => [String(v.cn).trim(), String(v.ru).trim()]));
+  const rows = Array.isArray(ai?.dims) ? ai.dims : [];
+  return new Map<string, string>(rows.map((v: any) => [String(v?.cn ?? "").trim(), String(v?.ru ?? "").trim()]));
 }
 
 function labelFor(sku: Sku, dims: string[], tr: Map<string, string>) {
@@ -426,7 +440,7 @@ function cleanLabel(label: string, seen: Set<string>) {
   return out;
 }
 
-export function buildOptions(priced: (Sku & { price: number; label: string })[], dims: string[], maxValues = 30) {
+export function buildOptions(priced: (Sku & { price: number; label: string })[], dims: string[], maxValues = 30, optionName = "Вариант") {
   if (priced.length <= 1) return [] as { name: string; values: { label: string; add: number }[] }[];
   const base = Math.min(...priced.map(p => p.price));
   const seen = new Set<string>();
@@ -441,7 +455,7 @@ export function buildOptions(priced: (Sku & { price: number; label: string })[],
       .sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]))
       .slice(0, maxValues)
       .map(([label, add]) => ({ label: cleanLabel(label, seen), add }));
-    return values.length > 1 ? [{ name: "Вариант", values }] : [];
+    return values.length > 1 ? [{ name: optionName, values }] : [];
   }
   const byLabel = new Map<string, number>();
   for (const p of priced) {
@@ -452,7 +466,7 @@ export function buildOptions(priced: (Sku & { price: number; label: string })[],
     .sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]))
     .slice(0, maxValues)
     .map(([label, add]) => ({ label: cleanLabel(label, seen), add }));
-  return values.length > 1 ? [{ name: "Вариант", values }] : [];
+  return values.length > 1 ? [{ name: optionName, values }] : [];
 }
 
 // ---------- курсы и цена ----------
@@ -521,14 +535,16 @@ export async function currentRates(s: PddSettings, f: typeof fetch = fetch) {
   }
 }
 
-export function priceUzs(yuan: number, weightKg: number, rates: { cny: number; usd: number }, s: PddSettings) {
-  const goods = Math.max(0, Number(yuan) || 0) * rates.cny;
+export function priceUzs(yuan: number, weightKg: number, rates: { cny: number; usd: number }, s: PddSettings, fareYuan = 0) {
+  const fare = Math.max(0, Number(fareYuan) || 0) * rates.cny;
+  const goods = Math.max(0, Number(yuan) || 0) * rates.cny + fare;
   const cargo = Math.max(0, Number(weightKg) || 0) * s.cargoUsdPerKg * rates.usd;
   const step = s.roundTo > 0 ? s.roundTo : 1;
   const margin = goods * (s.markupPct / 100);
   return {
     cost: Math.round(goods + cargo),
     cargo: Math.round(cargo),
+    fare: Math.round(fare),
     margin: Math.round(margin),
     price: Math.ceil((goods + margin + cargo) / step) * step,
   };
@@ -551,10 +567,11 @@ export function defaultWeight(category: string) {
 }
 
 export function weightOf(raw: any, ai: any, category: string, manual?: number | null) {
-  if (manual && manual > 0) return { kg: Math.round(manual * 10) / 10, source: "manual" as const };
+  const clamp = (n: number) => Math.min(500, Math.max(0.01, Math.round(n * 100) / 100));
+  if (manual && manual > 0) return { kg: clamp(manual), source: "manual" as const };
   const estimate = Number(ai?.weight_kg);
-  if (estimate > 0) return { kg: Math.round(estimate * 10) / 10, source: "ai" as const };
-  return { kg: defaultWeight(category), source: "category" as const };
+  if (estimate > 0) return { kg: clamp(estimate), source: "ai" as const };
+  return { kg: clamp(defaultWeight(category)), source: "category" as const };
 }
 
 function stripBanned(text: string) {
@@ -601,7 +618,7 @@ export type PddCard = {
   metrics: { sales?: number; comments?: number; shopRate?: number };
   model?: string;
   rates: { cny: number; usd: number; source: string };
-  priceBreakdown: { goods: number; cargo: number; margin: number; price: number };
+  priceBreakdown: { goods: number; cargo: number; margin: number; price: number; fare?: number };
 };
 
 export function buildCard(input: {
@@ -614,13 +631,14 @@ export function buildCard(input: {
   manualWeight?: number | null;
 }): PddCard {
   const { raw, ai, settings, rates } = input;
-  const aiTitle = cleanTitle(String(ai?.title || ""));
+  const aiTitleRaw = String(ai?.title || "");
+  const aiTitle = CJK.test(aiTitleRaw) ? "" : cleanTitle(aiTitleRaw);
   const rawTitle = String(raw?.title || "").trim();
   const rawTitleClean = cleanTitle(rawTitle);
   let title = aiTitle || (rawTitleClean && !CJK.test(rawTitleClean) ? rawTitleClean : "Товар");
   title = (title || "Товар").slice(0, 200);
   const rawCategory = String(ai?.category || "Новинки").trim().slice(0, 60) || "Новинки";
-  const category = CJK.test(rawCategory) ? "Новинки" : rawCategory;
+  const category = CJK.test(rawCategory) || BANNED.test(rawCategory) ? "Новинки" : rawCategory;
   const description = stripBanned(String(ai?.description || "")).slice(0, 3000);
   const weight = weightOf(raw, ai, category, input.manualWeight);
 
@@ -632,7 +650,7 @@ export function buildCard(input: {
     return {
       ...s,
       label: !translated || CJK.test(translated) ? `Вариант ${i + 1}` : translated,
-      ...priceUzs(s.yuan, weight.kg, rates, settings),
+      ...priceUzs(s.yuan, weight.kg, rates, settings, Number(raw?.fare) || 0),
     };
   });
   const live = priced.filter(p => p.available);
@@ -641,14 +659,30 @@ export function buildCard(input: {
   const maxPrice = pool.length ? Math.max(...pool.map(p => p.price)) : 0;
   const base = pool.find(p => p.price === minPrice) || pool[0];
   // Если есть живые варианты — в каталог берём только их, иначе покупатель сможет заказать «нет в наличии».
-  const options = buildOptions(live.length ? live : priced, dims, 30);
+  const priceOptionName = dims.length === 1 ? (dimTr.get(dims[0]) || "Вариант") : "Вариант";
+  let options = buildOptions(live.length ? live : priced, dims, 30, priceOptionName);
+  // Неценовые выборы из скриншота (размер, цвет без доплаты) тоже должны быть в карточке.
+  if (Array.isArray(ai?.options)) {
+    for (const option of ai.options) {
+      if (options.length >= 6) break;
+      const name = String(option?.name || "").trim().slice(0, 60);
+      if (!name || CJK.test(name) || BANNED.test(name) || options.some(o => o.name.toLowerCase() === name.toLowerCase())) continue;
+      const values = (Array.isArray(option?.values) ? option.values : [])
+        .map((v: any) => String(v || "").trim().slice(0, 60))
+        .filter((v: string) => v && !CJK.test(v) && !BANNED.test(v))
+        .slice(0, 30);
+      if (values.length < 2) continue;
+      const uniqueValues = [...new Set<string>(values)];
+      options.push({ name, values: uniqueValues.map((label: string) => ({ label, add: 0 })) });
+    }
+  }
   const variants = priced.map(p => ({ label: p.label, price: p.price, yuan: p.yuan, available: p.available, add: Math.max(0, p.price - minPrice) }));
   const inStock = raw?.is_item_onsale !== false && (priced.length ? live.length > 0 : true);
 
   const images = [...new Set([
-    ...(raw?.main_imgs || []),
-    ...(raw?.images || []),
-    ...(raw?.photo ? [raw.photo] : []),
+    ...(Array.isArray(raw?.main_imgs) ? raw.main_imgs : []),
+    ...(Array.isArray(raw?.images) ? raw.images : []),
+    ...(typeof raw?.photo === "string" ? [raw.photo] : []),
   ].filter((u: any) => typeof u === "string" && /^https:\/\//i.test(u)))].slice(0, 10) as string[];
 
   const facts = [
@@ -659,7 +693,7 @@ export function buildCard(input: {
     ["Уход", ai?.care],
   ].filter(([, v]) => String(v ?? "").trim()).map(([name, value]) => ({ name: String(name), value: String(value) }));
   const specs: { name: string; value: string }[] = [];
-  for (const sp of [...facts, ...(ai?.specs || [])]) {
+  for (const sp of [...facts, ...(Array.isArray(ai?.specs) ? ai.specs : [])]) {
     const name = String(sp?.name || "").trim().slice(0, 100);
     const value = String(sp?.value || "").trim().slice(0, 300);
     if (!name || !value || BANNED.test(name) || BANNED.test(value) || CJK.test(name) || CJK.test(value)) continue;
@@ -668,7 +702,7 @@ export function buildCard(input: {
     if (specs.length >= 12) break;
   }
 
-  const notes = (ai?.notes || [])
+  const notes = (Array.isArray(ai?.notes) ? ai.notes : [])
     .map((n: any) => String(n || "").trim())
     .filter((n: string) => n && !BANNED.test(n) && !CJK.test(n))
     .slice(0, 4);
@@ -705,8 +739,8 @@ export function buildCard(input: {
     variants,
     weightKg: weight.kg,
     weightSource: weight.source,
-    composition: CJK.test(String(ai?.material || "")) ? "" : String(ai?.material || "").slice(0, 3000),
-    care: CJK.test(String(ai?.care || "")) ? "" : String(ai?.care || "").slice(0, 3000),
+    composition: (() => { const v = String(ai?.material || ""); return CJK.test(v) || BANNED.test(v) ? "" : v.slice(0, 3000); })(),
+    care: (() => { const v = String(ai?.care || ""); return CJK.test(v) || BANNED.test(v) ? "" : v.slice(0, 3000); })(),
     deliveryMinDays,
     deliveryMaxDays,
     deliveryNote,
@@ -720,7 +754,7 @@ export function buildCard(input: {
     },
     model: ai?.model,
     rates,
-    priceBreakdown: base ? { goods: Math.round(base.yuan * rates.cny), cargo: base.cargo, margin: base.margin, price: base.price } : { goods: 0, cargo: 0, margin: 0, price: 0 },
+    priceBreakdown: base ? { goods: Math.round(base.yuan * rates.cny), fare: base.fare, cargo: base.cargo, margin: base.margin, price: base.price } : { goods: 0, cargo: 0, margin: 0, price: 0 },
   };
 }
 
@@ -782,13 +816,15 @@ export function renderPreview(card: PddCard, importId?: number) {
   lines.push("", "——————");
   lines.push(`Вес: <b>${card.weightKg} кг</b> (${card.weightSource === "manual" ? "задан вручную" : card.weightSource === "ai" ? "оценка ИИ" : "по категории"})`);
   if (card.priceBreakdown.price) {
-    lines.push(`Цена: ¥${card.variants.find(v => v.price === card.price)?.yuan ?? "?"} × ${fmtSum(card.rates.cny)} + наценка ${card.priceBreakdown.margin} + карго ${card.priceBreakdown.cargo}`);
+    const fare = card.priceBreakdown.fare ? ` + доставка по Китаю ${fmtSum(card.priceBreakdown.fare)}` : "";
+    lines.push(`Цена: ¥${card.variants.find(v => v.price === card.price)?.yuan ?? "?"} × ${fmtSum(card.rates.cny)} + наценка ${card.priceBreakdown.margin} + карго ${card.priceBreakdown.cargo}${fare}`);
   }
   lines.push(`Курс: ${esc(card.rates.source)}`);
   if (metrics) lines.push(`Источник: ${metrics}`);
   lines.push(`ID: <code>${esc(card.goodsId || (importId ? `s-${importId}` : "—"))}</code>`);
   if (card.model) lines.push(`AI: ${esc(card.model)}`);
   lines.push("", "📝 <b>Черновик.</b> Проверьте карточку и опубликуйте.");
+  while (lines.length > 1 && lines.join("\n").length > 4000) lines.pop();
   let text = lines.join("\n");
   if (text.length > 4000) text = text.slice(0, 3990) + "…";
   return text;

@@ -143,21 +143,60 @@ function imageExt(contentType: string, url: string) {
   return /\.png(\?|$)/i.test(url) ? "png" : "jpg";
 }
 
+const PDD_IMAGE_HOST = /(?:^|\.)(?:pddpic\.com|yangkeduo\.com|pinduoduo\.com|pinduoduo\.net)$/i;
+
+function isAllowedImageUrl(raw: string, prefix: string) {
+  if (raw.startsWith(prefix)) return true;
+  try {
+    const url = new URL(raw);
+    return url.protocol === "https:" && !url.username && !url.password && PDD_IMAGE_HOST.test(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+async function readLimited(res: Response, maxBytes: number): Promise<Uint8Array | null> {
+  const length = Number(res.headers.get("content-length") || 0);
+  if (length > maxBytes) return null;
+  if (!res.body) {
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    return bytes.length <= maxBytes ? bytes : null;
+  }
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.length;
+    if (total > maxBytes) { await reader.cancel(); return null; }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { out.set(chunk, offset); offset += chunk.length; }
+  return out;
+}
+
 export async function uploadPddPhotos(urls: string[], max = 10): Promise<string[]> {
   const prefix = productPublicPrefix();
   const list = [...new Set(urls.filter(Boolean))].slice(0, max);
   const out = await Promise.all(list.map(async original => {
     if (original.startsWith(prefix)) return original;
+    if (!isAllowedImageUrl(original, prefix)) return original;
     try {
       const res = await fetch(original, {
         headers: { "User-Agent": "Mozilla/5.0", Accept: "image/avif,image/webp,image/*,*/*;q=0.8", Referer: "https://mobile.yangkeduo.com/" },
         signal: AbortSignal.timeout(20000),
+        redirect: "manual",
       });
       if (!res.ok) return original;
       const type = res.headers.get("content-type") || "";
       if (!/^image\//i.test(type) && !/\.(jpe?g|png|webp)(\?|$)/i.test(original)) return original;
-      const bytes = new Uint8Array(await res.arrayBuffer());
-      if (bytes.length < 1000 || bytes.length > 5 * 1024 * 1024) return original;
+      const length = Number(res.headers.get("content-length") || 0);
+      if (length > 5 * 1024 * 1024) return original;
+      const bytes = await readLimited(res, 5 * 1024 * 1024);
+      if (!bytes || bytes.length < 1000) return original;
       const ext = imageExt(type, original);
       const path = `catalog/${crypto.randomUUID()}.${ext}`;
       const up = await sb.storage.from("products").upload(path, bytes, { contentType: `image/${ext === "jpg" ? "jpeg" : ext}` });
@@ -268,6 +307,8 @@ export async function pddCreateDraft(uid: number, parsed: ParsedPdd) {
     if (product) return { existing: true as const, import: existing, product, card: existing.card || parsed.card };
   }
 
+  // Проверяем цену и обязательные поля до загрузки фото, чтобы не оставить мусор в Storage.
+  buildProductData(parsed.card, [], false);
   let photos = await uploadPddPhotos(parsed.card.images, 10);
   if (!photos.length && parsed.shotBytes?.length) {
     const shot = await uploadScreenshotPhoto(parsed.shotBytes[0]);
@@ -285,15 +326,22 @@ export async function pddCreateDraft(uid: number, parsed: ParsedPdd) {
     raw: parsed.raw,
     ai: parsed.ai,
     card: parsed.card,
-    weight_kg: parsed.card.weightKg,
+    weight_kg: Math.max(0.01, parsed.card.weightKg),
     weight_source: parsed.card.weightSource,
     product_id: product.id,
     status: "draft",
     error: null,
   };
-  const row = existing
-    ? await updateImport(existing.id, payload)
-    : await createImport({ ...payload, created_by: uid });
+  let row: PddImportRow;
+  try {
+    row = existing
+      ? await updateImport(existing.id, payload)
+      : await createImport({ ...payload, created_by: uid });
+  } catch (e) {
+    // Не оставляем скрытый товар-сироту, если запись импорта не сохранилась.
+    await sb.from("products").delete().eq("id", product.id);
+    throw e;
+  }
   return { existing: false as const, import: row, product, card: parsed.card };
 }
 
@@ -303,19 +351,25 @@ export async function pddRecalc(row: PddImportRow, manualWeight?: number | null,
   if (!product) throw new PddError("Товар черновика не найден.");
   const settings = await getPddSettings();
   const rates = await currentRates(settings);
+  const preservedManual = row.weight_source === "manual" ? row.weight_kg : null;
   const card = buildCard({
     raw: row.raw, ai: row.ai, settings, rates,
     goodsId: row.goods_id ? String(row.goods_id) : null,
     source: row.source,
-    manualWeight: manualWeight ?? row.weight_kg,
+    manualWeight: manualWeight ?? preservedManual,
   });
-  const photos = Array.isArray(product.photos) && product.photos.length ? product.photos : (product.photo ? [product.photo] : []);
-  const data = buildProductData(card, photos, !!product.active);
-  await saveCatalogProduct(uid || row.created_by || 0, row.product_id, data);
+  if (!card.price) throw new PddError("Не удалось пересчитать цену — проверьте вес и цену в карточке.");
+  // Не перезаписываем ручные правки названия/описания/характеристик из админки.
+  const saved = await sb.from("products").update({
+    price: card.price,
+    options: card.options,
+    in_stock: card.inStock,
+  }).eq("id", row.product_id).select("id").maybeSingle();
+  if (saved.error || !saved.data) throw new PddError("Не удалось обновить товар.");
   const updated = await updateImport(row.id, {
-    card, weight_kg: card.weightKg, weight_source: card.weightSource,
+    card, weight_kg: Math.max(0.01, card.weightKg), weight_source: card.weightSource,
   });
-  return { import: updated, product, card };
+  return { import: updated, product: await getProduct(row.product_id), card };
 }
 
 async function setProductActive(id: number, active: boolean, what: string) {
@@ -342,21 +396,28 @@ export async function pddRestore(row: PddImportRow) {
   return { import: updated, product: row.product_id ? await getProduct(row.product_id) : null };
 }
 
-export async function addPddShot(chatId: number, messageId: number, fileId: string, caption: string) {
-  check(await sb.from("pdd_shots").insert({ chat_id: chatId, message_id: messageId, file_id: fileId, caption }), "add shot");
+export async function addPddShot(chatId: number, messageId: number, mediaGroupId: string | null, fileId: string, caption: string) {
+  const { error } = await sb.from("pdd_shots").upsert(
+    { chat_id: chatId, message_id: messageId, media_group_id: mediaGroupId, file_id: fileId, caption },
+    { onConflict: "chat_id,message_id", ignoreDuplicates: true },
+  );
+  if (error) throw new PddError("Не удалось сохранить скриншот: " + error.message);
 }
 
-export async function takePddShots(chatId: number, messageId: number) {
+export async function takePddShots(chatId: number, messageId: number, mediaGroupId?: string | null) {
   const since = new Date(Date.now() - 10 * 60_000).toISOString();
-  const { data, error } = await sb.from("pdd_shots")
+  let query = sb.from("pdd_shots")
     .select("id,message_id,file_id,caption")
-    .eq("chat_id", chatId).eq("processed", false).gte("created_at", since)
-    .order("message_id", { ascending: true });
+    .eq("chat_id", chatId).eq("processed", false).gte("created_at", since);
+  // Не смешиваем старые неудачные скриншоты и разные альбомы.
+  if (mediaGroupId) query = query.eq("media_group_id", mediaGroupId);
+  else query = query.eq("message_id", messageId);
+  const { data, error } = await query.order("message_id", { ascending: true });
   if (error) { log("shots read failed", error.message); return null; }
   if (!data?.length || data.at(-1)?.message_id !== messageId) return null;
-  const ids = data.map(r => r.id).join(",");
+  const ids = data.map(r => r.id);
   const { data: taken, error: takeError } = await sb.from("pdd_shots")
-    .update({ processed: true }).in("id", ids.split(",").map(Number)).eq("processed", false)
+    .update({ processed: true }).in("id", ids).eq("processed", false)
     .select("chat_id,message_id,file_id,caption");
   if (takeError) { log("shots take failed", takeError.message); return null; }
   return taken?.length ? taken.sort((a, b) => a.message_id - b.message_id) : null;

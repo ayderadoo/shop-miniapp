@@ -29,10 +29,12 @@ create table if not exists public.pdd_shots (
   id bigint generated always as identity primary key,
   chat_id bigint not null,
   message_id bigint not null,
+  media_group_id text,
   file_id text not null,
   caption text not null default '',
   processed boolean not null default false,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  unique(chat_id, message_id)
 );
 create index if not exists pdd_shots_pending_idx on public.pdd_shots(chat_id, processed, created_at);
 

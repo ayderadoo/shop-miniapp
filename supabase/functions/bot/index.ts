@@ -217,13 +217,25 @@ function pddPreview(card: PddCard, row: PddImportRow) {
 }
 
 async function sendPddPreview(chatId: number, row: PddImportRow, card: PddCard, prefix?: string) {
+  const full = (prefix ? prefix + "\n\n" : "") + pddPreview(card, row);
   const sent = await tg("sendMessage", {
     chat_id: chatId,
     parse_mode: "HTML",
-    text: (prefix ? prefix + "\n\n" : "") + pddPreview(card, row),
+    text: full,
     link_preview_options: { is_disabled: true },
     reply_markup: pddKeyboard(row.id, row.status),
   }, "admin");
+  if (!sent.ok) {
+    // Если Telegram не принял HTML (например, из-за неэкранированного символа),
+    // присылаем тот же предпросмотр обычным текстом.
+    const plain = full.replace(/<[^>]+>/g, "").slice(0, 4000);
+    const fallback = await tg("sendMessage", {
+      chat_id: chatId, text: plain, link_preview_options: { is_disabled: true },
+      reply_markup: pddKeyboard(row.id, row.status),
+    }, "admin");
+    if (fallback?.result?.message_id) await linkPddPreview(chatId, fallback.result.message_id, row.id);
+    return fallback;
+  }
   if (sent?.result?.message_id) await linkPddPreview(chatId, sent.result.message_id, row.id);
   return sent;
 }
@@ -242,7 +254,7 @@ async function adminImportLink(msg: any, chatId: number, fromId: number, text: s
   } catch (e) {
     if (wait?.result?.message_id) await tg("deleteMessage", { chat_id: chatId, message_id: wait.result.message_id }, "admin");
     console.error("pdd link", e);
-    return say(e instanceof PddError ? `❌ ${e.message}` : "❌ Не получилось разобрать ссылку. Пришлите скриншоты товара.", adminButtons);
+    return say(e instanceof PddError ? `❌ ${esc(e.message)}` : "❌ Не получилось разобрать ссылку. Пришлите скриншоты товара.", adminButtons);
   }
 }
 
@@ -251,10 +263,18 @@ async function downloadPddShot(fileId: string) {
   const path = info?.result?.file_path;
   if (!path) throw new PddError("Не смог скачать скриншот из Telegram. Пришлите ещё раз.");
   const token = await tokenOf("admin");
-  const res = await fetch(`https://api.telegram.org/file/bot${token}/${path}`, { signal: AbortSignal.timeout(20000) });
+  let res: Response;
+  try {
+    res = await fetch(`https://api.telegram.org/file/bot${token}/${path}`, { signal: AbortSignal.timeout(20000) });
+  } catch {
+    throw new PddError("Не смог скачать скриншот из Telegram. Пришлите ещё раз.");
+  }
   if (!res.ok) throw new PddError("Не смог скачать скриншот из Telegram. Пришлите ещё раз.");
+  const length = Number(res.headers.get("content-length") || 0);
+  if (length > 6 * 1024 * 1024) throw new PddError("Скриншот больше 6 МБ. Пришлите обычный скриншот, не оригинал.");
   const mime = /\.png$/i.test(path) ? "image/png" : /\.webp$/i.test(path) ? "image/webp" : "image/jpeg";
   const bytes = new Uint8Array(await res.arrayBuffer());
+  if (bytes.length > 6 * 1024 * 1024) throw new PddError("Скриншот больше 6 МБ. Пришлите обычный скриншот, не оригинал.");
   return { mime, bytes, data: bytesToBase64(bytes) };
 }
 
@@ -262,12 +282,13 @@ async function adminPddShots(msg: any, fileId: string) {
   const chatId = msg.chat.id;
   const fromId = msg.from?.id;
   if (!fromId) return;
-  await addPddShot(chatId, msg.message_id, fileId, msg.caption || "");
+  const mediaGroupId = msg.media_group_id || null;
+  await addPddShot(chatId, msg.message_id, mediaGroupId, fileId, msg.caption || "");
   // Альбом приходит отдельными сообщениями: ждём остальные, обрабатывает последнее.
-  await new Promise(r => setTimeout(r, 3500));
-  const shots = await takePddShots(chatId, msg.message_id);
+  await new Promise(r => setTimeout(r, 5000));
+  const shots = await takePddShots(chatId, msg.message_id, mediaGroupId);
   if (!shots?.length) return;
-  const used = shots.slice(-6);
+  const used = shots.slice(-4);
   const wait = await tg("sendMessage", { chat_id: chatId, text: `⏳ Читаю скриншоты (${used.length})…` }, "admin");
   try {
     const images = await Promise.all(used.map(s => downloadPddShot(s.file_id)));

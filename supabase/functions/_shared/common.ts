@@ -83,8 +83,9 @@ export const isAdmin = async (id: number) => (await cfg()).admins.includes(id);
 const enc = new TextEncoder();
 
 export async function hmac(key: Uint8Array, msg: string): Promise<Uint8Array> {
+  const keyBytes = new Uint8Array(key);
   const k = await crypto.subtle.importKey(
-    "raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+    "raw", keyBytes.buffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
   );
   return new Uint8Array(await crypto.subtle.sign("HMAC", k, enc.encode(msg)));
 }

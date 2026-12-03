@@ -1300,7 +1300,7 @@ document.addEventListener('keydown', event => {
         ` : ""}
       </div>`;
       setSheet("Товар по ссылке", body, card
-        ? `<button class="btn" data-act="linkDraft">Открыть в редакторе</button>`
+        ? `<div class="actions"><button class="btn" data-act="linkCreate">Создать черновик</button><button class="btn sec" data-act="linkDraft">Открыть в редакторе</button></div>`
         : `<button class="btn" data-act="parseLink" ${st.busy ? "disabled" : ""}>${st.busy ? "Разбираю…" : "Разобрать ссылку"}</button>`);
     }
 
@@ -1704,17 +1704,29 @@ document.addEventListener('keydown', event => {
       if (a === "parseLink") {
         linkImport.url = $("liUrl").value.trim();
         if (!/^https?:\/\//i.test(linkImport.url)) return toast("Вставьте ссылку http…");
+        const requested = linkImport.url;
         linkImport.busy = true; linkImport.error = ""; linkImport.data = null; renderLinkImport();
         try {
-          const d = await parsePddLink(linkImport.url);
+          const d = await parsePddLink(requested);
+          if (S.cur?.type !== "linkImport" || linkImport.url !== requested) return;
           if (!d?.card?.price) throw new Error("Не удалось определить цену — пришлите скриншот товара в бота.");
           linkImport.data = d;
         } catch (err) {
+          if (S.cur?.type !== "linkImport" || linkImport.url !== requested) return;
           linkImport.error = err.message;
         }
         linkImport.busy = false;
         renderLinkImport();
         return;
+      }
+      if (a === "linkCreate") {
+        if (!linkImport.url) return toast("Вставьте ссылку");
+        return run(act, async () => {
+          const d = await api("pddDraft", { url: linkImport.url });
+          closeAll();
+          loadProducts();
+          toast(d.existing ? "Этот товар уже импортирован — черновик открыт в товарах" : "Черновик создан — проверьте и опубликуйте");
+        });
       }
       if (a === "linkDraft") {
         const card = linkImport.data?.card;

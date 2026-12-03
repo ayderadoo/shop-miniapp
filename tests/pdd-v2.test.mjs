@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   DEFAULT_PDD_SETTINGS, PddError, aiCard, buildCard, buildOptions, buildProductData,
-  fetchJinaItem, findPddRefs, parseSkus, priceUzs, readShots, renderPreview, resolveGoodsId,
+  fetchJinaItem, findPddRefs, parseSkus, priceUzs, readShots, renderPreview, resolveGoodsId, weightOf,
 } from '../supabase/functions/_shared/pdd.ts';
 
 const item = JSON.parse(readFileSync(new URL('./fixtures/tmapi_pdd_item.json', import.meta.url))).data;
@@ -67,9 +67,22 @@ test('Jina: разбирает название, минимальную цену
 
 test('цена: товар + наценка только на товар + карго по весу, округление вверх', () => {
   const r = priceUzs(100, 1, rates, settings);
-  assert.deepEqual(r, { cost: 262000, cargo: 84000, margin: 53400, price: 316000 });
+  assert.deepEqual(r, { cost: 262000, cargo: 84000, fare: 0, margin: 53400, price: 316000 });
   const zero = priceUzs(0, 0, rates, settings);
   assert.equal(zero.price, 0);
+});
+
+test('вес: 0.04 кг не превращается в ноль; ручной вес важнее', () => {
+  assert.equal(weightOf({}, { weight_kg: 0.04 }, 'Одежда').kg, 0.04);
+  assert.equal(weightOf({}, { weight_kg: 0.04 }, 'Одежда', 1.2).kg, 1.2);
+  assert.equal(weightOf({}, {}, 'Одежда').source, 'category');
+});
+
+test('цена: платная доставка по Китаю входит в стоимость', () => {
+  const without = priceUzs(100, 1, rates, settings, 0);
+  const withFare = priceUzs(100, 1, rates, settings, 10);
+  assert.equal(withFare.fare, 17800);
+  assert.ok(withFare.price > without.price);
 });
 
 test('SKU: измерения и цены из TMAPI', () => {
@@ -109,6 +122,12 @@ test('карточка: без AI показывает оригинальное 
   assert.match(renderPreview(card), /Оригинал:/);
 });
 
+test('карточка: китайское название от ИИ не попадает в публичное имя', () => {
+  const card = buildCard({ raw: item, ai: { ...ai, title: '电刨' }, settings, rates, source: 'tmapi' });
+  assert.equal(card.title, 'Товар');
+  assert.equal(card.sourceTitle, item.title);
+});
+
 test('карточка: запрещённые слова из названия и описания вычищаются', () => {
   const card = buildCard({
     raw: item,
@@ -133,7 +152,7 @@ test('черновик товара: active=false, варианты и фото 
 });
 
 test('черновик без цены не создаётся', () => {
-  const card = buildCard({ raw: { ...item, skus: [], price: 0 }, ai, settings, rates, source: 'jina' });
+  const card = buildCard({ raw: { ...item, skus: [], price: 0, price_info: {} }, ai, settings, rates, source: 'jina' });
   assert.throws(() => buildProductData(card, [], false), /цену/);
 });
 
@@ -174,5 +193,7 @@ test('Gemini vision: скриншоты превращаются в SKU и ка�
   const card = buildCard({ raw: res.raw, ai: { ...res.ai, model: res.model }, settings, rates, source: 'screenshot' });
   assert.equal(card.category, 'Обувь');
   assert.equal(card.variants.length, 2);
-  assert.equal(card.options.length, 0); // остался один доступный вариант — выбирать нечего
+  assert.equal(card.options.length, 1);
+  assert.equal(card.options[0].name, 'Размер');
+  assert.deepEqual(card.options[0].values.map(v => v.label), ['39', '40']);
 });
