@@ -44,9 +44,22 @@ async function setup() {
   answerPhotoRequest:async()=>null,applyReferral:async()=>({ok:true}),relayToClient:async()=>({ok:true}),reviewReceipt:async()=>({ok:true}),setOrderStatus:async()=>null,setupBots:async()=>[]};
  const context=vm.createContext({console,Request,Response,URL,URLSearchParams,Date,Number,JSON,Deno:{serve(){}},crypto});
  const common=new vm.SyntheticModule(Object.keys(api),function(){for(const [k,v]of Object.entries(api))this.setExport(k,v);},{context});
+ const pddApi={
+  PddError:class PddError extends Error{},bytesToBase64:()=>'',findPddRefs:()=>[],
+  pddUrl:id=>`https://mobile.yangkeduo.com/goods.html?goods_id=${id}`,renderPreview:()=>'',
+ };
+ const pddStoreApi={
+  addPddShot:async()=>{},getPddImport:async()=>null,linkPddPreview:async()=>{},
+  pddCreateDraft:async()=>({}),pddHide:async()=>({}),pddParseShots:async()=>({}),
+  pddParseUrl:async()=>({}),pddPublish:async()=>({}),pddRecalc:async()=>({}),
+  pddRestore:async()=>({}),pddSettingsText:async()=>'',savePddSettings:async()=>({}),
+  takePddShots:async()=>null,
+ };
+ const pdd=new vm.SyntheticModule(Object.keys(pddApi),function(){for(const [k,v]of Object.entries(pddApi))this.setExport(k,v);},{context});
+ const pddStore=new vm.SyntheticModule(Object.keys(pddStoreApi),function(){for(const [k,v]of Object.entries(pddStoreApi))this.setExport(k,v);},{context});
  const code=stripTypeScriptTypes(readFileSync(new URL('../supabase/functions/bot/index.ts',import.meta.url),'utf8'),{mode:'strip'});
  const subscription=new vm.SourceTextModule(stripTypeScriptTypes(readFileSync(new URL('../supabase/functions/_shared/subscription.ts',import.meta.url),'utf8'),{mode:'strip'}),{context});await subscription.link(()=>common);
- const mod=new vm.SourceTextModule(code,{context});await mod.link(name=>name.includes('subscription')?subscription:common);await mod.evaluate();
+ const mod=new vm.SourceTextModule(code,{context});await mod.link(name=>name.includes('subscription')?subscription:name.includes('pdd-store')?pddStore:name.includes('/pdd')?pdd:common);await mod.evaluate();
  let update=0;
  const send=async(bot,msg,id=++update)=>mod.namespace.handler(new Request('https://qa/bot',{method:'POST',headers:{'content-type':'application/json','x-telegram-bot-api-secret-token':bot+'-secret'},body:JSON.stringify({update_id:id,message:{chat:{id:msg.from?.id??101,type:'private'},...msg}})}));
  const callback=async(bot,cb,id=++update)=>mod.namespace.handler(new Request('https://qa/bot',{method:'POST',headers:{'content-type':'application/json','x-telegram-bot-api-secret-token':bot+'-secret'},body:JSON.stringify({update_id:id,callback_query:cb})}));

@@ -1267,72 +1267,41 @@ document.addEventListener('keydown', event => {
     }
 
     /* ---------- Импорт товара по ссылке ---------- */
-    const LINK_RATE_CNY = 1800, LINK_RATE_USD = 12700, LINK_SHIP_USD = 9, LINK_MARGIN = 30;
-    const LINK_WEIGHTS = { "Дом": 1.2, "Одежда": 0.5, "Гаджеты": 0.35, "Аксессуары": 0.2, "Обувь": 1 };
     const linkImport = { url: "", busy: false, error: "", data: null };
 
-    function linkTotal(cny, weight) {
-      const goods = Number(cny || 0) * LINK_RATE_CNY;
-      const ship = LINK_SHIP_USD * LINK_RATE_USD * Number(weight || 0);
-      return Math.round((goods * (1 + LINK_MARGIN / 100) + ship) / 1000) * 1000;
-    }
-
     async function parsePddLink(url) {
-      const res = await fetch("https://r.jina.ai/" + url, { headers: { Accept: "text/plain" } });
-      if (!res.ok) throw new Error("Не удалось открыть ссылку: " + res.status);
-      const text = await res.text();
-      if (/安全验证|captcha|verify you are human/i.test(text.slice(0, 3000))) {
-        throw new Error("Pinduoduo просит капчу - заполните название и цену вручную");
-      }
-      const title = (((/^Title:\s*(.+)$/m.exec(text) || [])[1]) || (/\n#\s+(.+)/.exec(text) || [])[1] || "")
-        .replace(/\s*[-–—|｜].*$/, "").trim();
-      const prices = [...text.matchAll(/[¥￥]\s*([0-9]+(?:[.,][0-9]+)?)/g)]
-        .map(m => Number(m[1].replace(",", "."))).filter(n => n > 0 && n < 100000);
-      const cny = prices.length ? Math.min(...prices) : "";
-      const images = [...text.matchAll(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/g)]
-        .map(m => m[1]).filter(u => /\.(jpe?g|png|webp)(\?|$)/i.test(u));
-      return { title, cny, images: [...new Set(images)].slice(0, 8) };
+      return await api("pddParse", { url });
     }
 
     function renderLinkImport() {
-      const st = linkImport, d = st.data;
+      const st = linkImport, d = st.data, card = d?.card;
       const cats = [...new Set(S.products.map(x => x.category).filter(Boolean))];
-      const cat = d?.category || "";
-      const weight = d?.weight ?? 1.2;
-      const price = d ? linkTotal(d.cny, weight) : 0;
       const body = `<div class="section import-panel">
-        <p class="import-note">Вставьте ссылку на товар Pinduoduo. Название, цена в юанях и фото подтянутся автоматически; цену в сумах посчитаю по формуле: товар + 30% + доставка $9/кг.</p>
+        <p class="import-note">Вставьте ссылку на товар Pinduoduo. Разберу карточку, переведу описание и характеристики, посчитаю цену по текущему курсу и создам черновик.</p>
         <label for="liUrl">Ссылка</label>
         <input id="liUrl" type="url" placeholder="https://mobile.yangkeduo.com/goods.html?goods_id=…" value="${esc(st.url)}">
         ${st.error ? `<p class="import-errors" role="alert">${esc(st.error)}</p>` : ""}
-        ${d ? `
+        ${card ? `
           <div class="link-preview">
-            ${d.images[0] ? `<img src="${esc(d.images[0])}" alt="" loading="lazy">` : ""}
+            ${card.images[0] ? `<img src="${esc(card.images[0])}" alt="" loading="lazy">` : ""}
             <div class="link-preview-meta">
-              <label for="liName">Название</label><input id="liName" maxlength="200" value="${esc(d.title)}">
+              <label for="liName">Название</label><input id="liName" maxlength="200" value="${esc(card.title)}">
               <div class="two">
-                <div><label for="liCny">Цена, ¥</label><input id="liCny" inputmode="decimal" value="${esc(d.cny)}"></div>
-                <div><label for="liWeight">Вес, кг</label><input id="liWeight" inputmode="decimal" value="${esc(weight)}"></div>
+                <div><label>Цена для каталога</label><input id="liPrice" value="${fmt(card.price)}" disabled></div>
+                <div><label>Вес, кг</label><input id="liWeight" value="${esc(card.weightKg)}" disabled></div>
               </div>
-              <label for="liCat">Категория</label><input id="liCat" list="liCatList" maxlength="60" value="${esc(cat)}">
+              <label for="liCat">Категория</label><input id="liCat" list="liCatList" maxlength="60" value="${esc(card.category)}">
               <datalist id="liCatList">${cats.map(c => `<option value="${esc(c)}">`).join("")}</datalist>
             </div>
           </div>
-          <div class="link-total"><span>Цена для каталога</span><b id="liTotal">${d.cny ? fmt(price) : "-"}</b></div>
-          <p class="import-note">Фото ${d.images.length ? `найдено: ${d.images.length}` : "не найдено - добавьте вручную"}. Проверьте карточку перед публикацией.</p>
+          <div class="link-total"><span>Цена для каталога</span><b>${fmt(card.price)}</b></div>
+          <p class="import-note">${esc(card.description || "Описание не сгенерировано — добавьте в редакторе.")}</p>
+          <p class="import-note">Вариантов: ${card.variants.length} · Фото: ${card.images.length} · Вес: ${esc(card.weightKg)} кг (${card.weightSource === "ai" ? "оценка ИИ" : card.weightSource === "category" ? "по категории" : "вручную"}). Проверьте карточку перед публикацией.</p>
         ` : ""}
       </div>`;
-      setSheet("Товар по ссылке", body, d
-        ? `<button class="btn" data-act="linkDraft">Открыть в редакторе</button>`
+      setSheet("Товар по ссылке", body, card
+        ? `<div class="actions"><button class="btn" data-act="linkCreate">Создать черновик</button><button class="btn sec" data-act="linkDraft">Открыть в редакторе</button></div>`
         : `<button class="btn" data-act="parseLink" ${st.busy ? "disabled" : ""}>${st.busy ? "Разбираю…" : "Разобрать ссылку"}</button>`);
-      if (d) {
-        const recalc = () => { const el = $("liTotal"); if (el) { const c = Number($("liCny").value.replace(",", ".")) || 0; el.textContent = c ? fmt(linkTotal(c, $("liWeight").value)) : "-"; } };
-        $("liCny").addEventListener("input", recalc);
-        $("liWeight").addEventListener("input", recalc);
-        $("liCat").addEventListener("change", () => {
-          if (LINK_WEIGHTS[$("liCat").value]) { $("liWeight").value = LINK_WEIGHTS[$("liCat").value]; recalc(); }
-        });
-      }
     }
 
     function openLinkImport() {
@@ -1735,29 +1704,42 @@ document.addEventListener('keydown', event => {
       if (a === "parseLink") {
         linkImport.url = $("liUrl").value.trim();
         if (!/^https?:\/\//i.test(linkImport.url)) return toast("Вставьте ссылку http…");
+        const requested = linkImport.url;
         linkImport.busy = true; linkImport.error = ""; linkImport.data = null; renderLinkImport();
         try {
-          const d = await parsePddLink(linkImport.url);
-          if (!d.title && !d.cny) throw new Error("Страница не отдала данные - заполните название и цену вручную");
-          linkImport.data = { ...d, weight: 1.2, category: "" };
+          const d = await parsePddLink(requested);
+          if (S.cur?.type !== "linkImport" || linkImport.url !== requested) return;
+          if (!d?.card?.price) throw new Error("Не удалось определить цену — пришлите скриншот товара в бота.");
+          linkImport.data = d;
         } catch (err) {
+          if (S.cur?.type !== "linkImport" || linkImport.url !== requested) return;
           linkImport.error = err.message;
         }
         linkImport.busy = false;
         renderLinkImport();
         return;
       }
+      if (a === "linkCreate") {
+        if (!linkImport.url) return toast("Вставьте ссылку");
+        return run(act, async () => {
+          const d = await api("pddDraft", { url: linkImport.url });
+          closeAll();
+          loadProducts();
+          toast(d.existing ? "Этот товар уже импортирован — черновик открыт в товарах" : "Черновик создан — проверьте и опубликуйте");
+        });
+      }
       if (a === "linkDraft") {
-        const name = $("liName").value.trim();
-        const cny = Number($("liCny").value.replace(",", ".")) || 0;
-        const weight = Number($("liWeight").value.replace(",", ".")) || 0;
-        const category = $("liCat").value.trim();
-        if (!name) return toast("Добавьте название");
-        if (!cny) return toast("Укажите цену в юанях");
-        const photos = linkImport.data?.images || [];
+        const card = linkImport.data?.card;
+        if (!card) return toast("Сначала разберите ссылку");
+        const name = $("liName").value.trim() || card.title;
+        const category = $("liCat").value.trim() || card.category;
         productSheet(null, {
-          name, category, price: linkTotal(cny, weight), photo: photos[0] || "", photos,
-          description: "Товар из Pinduoduo.", delivery_min_days: 6, delivery_max_days: 8, active: true, in_stock: true,
+          name, category, price: card.price,
+          photo: card.images[0] || "", photos: card.images,
+          description: card.description, options: card.options, specs: card.specs,
+          composition: card.composition, care: card.care,
+          delivery_min_days: card.deliveryMinDays, delivery_max_days: card.deliveryMaxDays,
+          delivery_note: card.deliveryNote, active: false, in_stock: card.inStock,
         });
         return;
       }

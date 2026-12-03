@@ -5,6 +5,8 @@ import {
 } from "../_shared/common.ts";
 import { normalizeOptions, normalizeSku } from "../_shared/validation.ts";
 import { catalogFields } from "../_shared/catalog.ts";
+import { renderPreview } from "../_shared/pdd.ts";
+import { pddCreateDraft, pddParseUrl, uploadPddPhotos } from "../_shared/pdd-store.ts";
 
 import { adminContent, ContentError } from "../_shared/content.ts";
 import { channelStatus } from "../_shared/subscription.ts";
@@ -156,7 +158,37 @@ async function handle(action: string, b: any, me: TgUser) {
     case "uploadProductPhoto":
       return { url: await uploadImage(String(b.image ?? ""), "catalog") };
 
+    case "pddParse": {
+      const url = str(b.url, 2000);
+      if (!/^https?:\/\//i.test(url)) throw new HttpError(400, "Вставьте ссылку http…");
+      try {
+        const parsed = await pddParseUrl(url, { manualWeight: b.weight ? Number(b.weight) : null });
+        return { card: parsed.card, preview: renderPreview(parsed.card), source: parsed.source, metrics: parsed.card.metrics };
+      } catch (e) {
+        throw new HttpError(400, e instanceof Error ? e.message : "Не удалось разобрать ссылку");
+      }
+    }
+
+    case "pddDraft": {
+      const url = str(b.url, 2000);
+      if (!/^https?:\/\//i.test(url)) throw new HttpError(400, "Вставьте ссылку http…");
+      try {
+        const parsed = await pddParseUrl(url);
+        const draft = await pddCreateDraft(me.id, parsed);
+        return { import_id: draft.import.id, product: draft.product, card: draft.card, existing: draft.existing };
+      } catch (e) {
+        throw new HttpError(400, e instanceof Error ? e.message : "Не удалось создать черновик");
+      }
+    }
+
     case "saveProduct": {
+      // Фото с Pinduoduo перезаливаем в наш Storage: внешние ссылки со временем ломаются.
+      if (Array.isArray(b.photos)) {
+        b.photos = await uploadPddPhotos(b.photos.map((x: unknown) => String(x)), 10);
+      } else if (b.photo && /^https:\/\//i.test(String(b.photo))) {
+        const one = await uploadPddPhotos([String(b.photo)], 1);
+        if (one[0]) b.photo = one[0];
+      }
       const row: Record<string, unknown> = {
         name: str(b.name, 200),
         category: str(b.category, 60) || null,
@@ -180,7 +212,7 @@ async function handle(action: string, b: any, me: TgUser) {
       }
       try { Object.assign(row, catalogFields(b)); } catch(e) { throw new HttpError(400,(e as Error).message); }
       if (b.photo && !/^https:\/\//i.test(String(b.photo))) throw new HttpError(400,"Фото должно быть HTTPS-ссылкой");
-      if (b.image || (b.photos===undefined && b.photo!==undefined)) {
+      if (b.image || (b.photos===undefined && b.photo!==undefined) || (Array.isArray(b.photos) && b.photos.length===0 && b.photo)) {
         const photo=b.image ? await uploadImage(String(b.image),"catalog") : str(b.photo,2000) || null;
         const previous=b.id ? check(await sb.from("products").select("photos").eq("id",int(b.id)).single()) : null;
         row.photo=photo; row.photos=photo ? [photo,...(previous?.photos ?? []).slice(1)] : [];
