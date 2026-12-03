@@ -1,5 +1,30 @@
 -- PDD import v2: настройки расчёта, черновики карточек, скриншоты и ключи.
 -- Доступ только через Edge Functions (service role); клиентских политик нет.
+
+-- Старый импортёр (@iouyoterbot) оставил таблицы другой формы. Сохраняем их
+-- как legacy, чтобы новые таблицы не конфликтовали по схеме.
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'pdd_imports' and column_name = 'fetched_at'
+  ) and not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'pdd_imports' and column_name = 'source'
+  ) then
+    alter table public.pdd_imports rename to pdd_imports_legacy_20261023;
+  end if;
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'pdd_shots' and column_name = 'processed'
+  ) and not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'pdd_shots' and column_name = 'media_group_id'
+  ) then
+    alter table public.pdd_shots rename to pdd_shots_legacy_20261023;
+  end if;
+end $$;
+
 create table if not exists public.pdd_settings (
   id int primary key check (id = 1),
   data jsonb not null default '{}'::jsonb
@@ -37,12 +62,25 @@ create table if not exists public.pdd_shots (
   unique(chat_id, message_id)
 );
 create index if not exists pdd_shots_pending_idx on public.pdd_shots(chat_id, processed, created_at);
+alter table public.pdd_shots add column if not exists media_group_id text;
+create unique index if not exists pdd_shots_chat_message_uidx on public.pdd_shots(chat_id, message_id);
 
 -- Ключи TMAPI/Gemini. Env функции имеет приоритет; таблица нужна, чтобы менять ключ без redeploy.
 create table if not exists public.pdd_secrets (
   name text primary key,
   value text not null
 );
+
+-- Старые ключи импортёра @iouyoterbot переносим в новую таблицу, чтобы не терять TMAPI/Gemini.
+do $$
+begin
+  if to_regclass('public.pdd_bot_secrets') is not null then
+    insert into public.pdd_secrets(name, value)
+    select name, value from public.pdd_bot_secrets
+    where name in ('TMAPI_KEY', 'GEMINI_API_KEY')
+    on conflict (name) do update set value = excluded.value;
+  end if;
+end $$;
 
 alter table public.pdd_settings enable row level security;
 alter table public.pdd_imports enable row level security;
